@@ -15,7 +15,7 @@ LEVER = "lever[face=floor,facing=north,powered=false]"
 LAMP = "redstone_lamp[lit=false]"
 PITCH = 12
 FIRST = 5
-DECK_PITCH = 10
+DECK_PITCH = 6
 
 
 class Circuit(Mundo):
@@ -101,14 +101,29 @@ def result_bit(m, x):
     for z in range(21, 26):
         m.wire(x + 5, 3, z)
 
-    rails = [x + 1, x + 5]
-    for start in rails:
-        m.literals(start, 3, 26, 32)
-    for z, values in ((30, (0, 1)), (32, (1, 0))):
-        m.term(rails, values, 3, z, [x + 3])
-    for z in (31, 32, 33):
-        m.wire(x + 3, -1, z)
-    m.rep(x + 3, -1, 34, "south")
+    # XOR en un solo plano. La señal NOR común inhibe ambas antorchas
+    # cuando C=P=0. Cuando C y P difieren, solo una antorcha conduce.
+    for rail_dx, tap_dx, inward, outward in (
+        (1, 2, "east", "west"),
+        (5, 4, "west", "east"),
+    ):
+        lane = x + rail_dx
+        inside = x + tap_dx
+        m.rep(lane, 3, 26, "south")
+        m.wire(lane, 3, 27)
+        m.rep(inside, 3, 27, inward)
+        m.rep(lane, 3, 28, "south")
+        m.put(lane, 3, 29, COLOR)
+        m.rep(inside, 3, 29, outward)
+        m.torch(lane, 3, 30, "south")
+    m.put(x + 3, 3, 27, COLOR)
+    m.torch(x + 3, 3, 28, "south")
+    m.wire(x + 3, 3, 29)
+    for dx in range(1, 6):
+        m.wire(x + dx, 3, 31)
+    for z in (32, 33):
+        m.wire(x + 3, 3, z)
+    m.rep(x + 3, 3, 34, "south")
 
 
 def carry(m, x, last):
@@ -215,10 +230,6 @@ def sub_riser(m, decks):
             (-2, -2),
             (-3, -2),
             (-4, -2),
-            (-4, -1),
-            (-4, 0),
-            (-3, 0),
-            (-3, -1),
         ]
         for dy, (x, z) in enumerate(path, 2):
             glass_wire(m, x, h + dy, z)
@@ -262,7 +273,7 @@ def folded(width, group, switchable=True):
             for name, pt in (
                 ("A", [x, 9 + dh, -2]),
                 ("B", [x + 4, 9 + dh, -2]),
-                ("Y", [x + 3, -1 + dh, 34]),
+                ("Y", [x + 3, 3 + dh, 34]),
             ):
                 pins[name].append(pt)
         final = deck == decks - 1
@@ -275,12 +286,8 @@ def folded(width, group, switchable=True):
             path = [
                 (2, 33),
                 (1, 33),
-                (0, 33),
-                (0, 32),
-                (-1, 32),
-                (-1, 31),
-                (0, 31),
-                (0, 30),
+                (1, 32),
+                (1, 31),
                 (1, 30),
                 (2, 30),
             ]
@@ -346,7 +353,7 @@ def design(width, group):
         for name, point in (
             ("A", [x, 9, -2]),
             ("B", [x + 4, 9, -2]),
-            ("Y", [x + 3, -1, 34]),
+            ("Y", [x + 3, 3, 34]),
         ):
             pins[name].append(point)
     if speed:
@@ -362,7 +369,8 @@ def pair(folder, chip, pins):
 
     world = Circuit()
     controls = {}
-    origins = [[1, 10, 1], [4, 0, 40]]
+    bus_offset = pins["A"][0][1] - pins["Y"][0][1]
+    origins = [[1, bus_offset, 1], [4, 0, 40]]
 
     def place(source, origin):
         for (x, y, z), block in source.blocks.items():
@@ -426,10 +434,11 @@ def generate(folder, width, group, floors):
     design_world, pins = folded(width, group) if floors else design(width, group)
     chip, bench = Circuit(), Circuit()
     xmin = min(x for x, y, z in design_world.blocks)
+    ymin = min(y for x, y, z in design_world.blocks)
 
     def translate(point):
         x, y, z = point
-        return [x - xmin, y + 2, z + 2]
+        return [x - xmin, y - ymin, z + 2]
 
     for point, block in design_world.blocks.items():
         x, y, z = translate(point)
@@ -454,7 +463,7 @@ def generate(folder, width, group, floors):
             controls[name].append(p)
     box = chip.save(folder / "ADD.schem")
     meta = {
-        "revision": 2,
+        "revision": 3,
         "ancho": width,
         "grupo": group,
         "plegado": floors,
