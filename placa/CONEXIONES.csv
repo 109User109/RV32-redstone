@@ -1,0 +1,67 @@
+Origen o expresión,Destino,Ancho en bits,Función
+MAP.ADDR[2+K-1:2],ROM.AW,K,"Dirección de palabra local, MAP valida la dirección completa"
+MAP.ADDR[2+K-1:2],RAM.AW,K,"Dirección de palabra local, MAP valida la dirección completa"
+LANE.WD,RAM.WD,32,Conexión directa
+LANE.BE,RAM.BE,4,Conexión directa
+CTRL.STORE & MAP.RAM_SEL,RAM.WE,1,Habilitación regional en COMMIT válido
+CLOCK.CLK,RAM.CLK,1,Flanco común de captura
+DEC.RS1,RF.RS1,5,Conexión directa
+DEC.RS2,RF.RS2,5,Conexión directa
+DEC.RD,RF.RD,5,Conexión directa
+DEC.OP=LOAD ? LANE.LD : STATE.TMP,RF.WD,32,Selección de writeback
+CTRL.RF_WE,RF.WE,1,Conexión directa
+CLOCK.CLK,RF.CLK,1,Flanco común de captura
+STATE.IR,DEC.IR,32,Conexión directa
+STATE.IR,IMM.IR,32,Conexión directa
+DEC.OP,IMM.OP,4,Conexión directa
+RF.A,EX.A,32,Conexión directa
+RF.B,EX.B,32,Conexión directa
+STATE.PC,EX.PC,32,Conexión directa
+IMM.I,EX.I,32,Conexión directa
+DEC.OP,EX.OP,4,Conexión directa
+DEC.F3,EX.F3,3,Conexión directa
+DEC.ALT,EX.ALT,1,Conexión directa
+CLOCK.CLK,STATE.CLK,1,Flanco común de captura
+DEBUG.RESET,STATE.RESET,1,Reset síncrono
+ROM.Q,STATE.IR_IN,32,Conexión directa
+EX.Y,STATE.Y,32,Conexión directa
+EX.NPC,STATE.NPC,32,Conexión directa
+RF.B,STATE.B,32,Conexión directa
+CTRL.FETCH_EN,STATE.FETCH_EN,1,Conexión directa
+CTRL.EXEC_EN,STATE.EXEC_EN,1,Conexión directa
+CTRL.RETIRE,STATE.RETIRE,1,Conexión directa
+DEBUG.RUN,CLOCK.RUN,1,Conexión directa
+DEBUG.STEP,CLOCK.STEP,1,Conexión directa
+CLOCK.CLK,CTRL.CLK,1,Flanco común de captura
+DEBUG.RESET,CTRL.RESET,1,Reset síncrono
+DEC.OP,CTRL.OP,4,Conexión directa
+DEC.BAD,CTRL.BAD,1,Conexión directa
+DEC.SYS,CTRL.SYS,2,Conexión directa
+EX.NPC,CTRL.NPC,32,Conexión directa
+MAP.FETCH_OK,CTRL.FETCH_OK,1,Conexión directa
+MAP.ALIGN_ERR,CTRL.ALIGN_ERR,1,Conexión directa
+MAP.MAP_ERR,CTRL.MAP_ERR,1,Conexión directa
+MAP.ADDR[1:0],LANE.OFF,2,Conexión directa
+DEC.F3,LANE.F3,3,Conexión directa
+STATE.SD,LANE.SD,32,Conexión directa
+MAP.RWORD,LANE.RWORD,32,Conexión directa
+CTRL.PH,MAP.PH,2,Conexión directa
+STATE.PC,MAP.PC,32,Conexión directa
+STATE.TMP,MAP.TMP,32,Conexión directa
+DEC.OP,MAP.OP,4,Conexión directa
+DEC.F3,MAP.F3,3,Conexión directa
+ROM.Q,MAP.ROM_Q,32,Conexión directa
+RAM.Q,MAP.RAM_Q,32,Conexión directa
+VIDEO.Q,MAP.VID_Q,32,Conexión directa
+PAD.KEYS,MAP.KEYS,8,Conexión directa
+MAP.ADDR[7:2],VIDEO.AW,6,Conexión directa
+LANE.WD,VIDEO.WD,32,Conexión directa
+LANE.BE,VIDEO.BE,4,Conexión directa
+CTRL.STORE & MAP.VID_SEL,VIDEO.WE,1,Habilitación regional en COMMIT válido
+CLOCK.CLK,VIDEO.CLK,1,Flanco común de captura
+EXTERIOR.mando,PAD.BOTONES,8,Conexión directa
+STATE.PC,DEBUG.PC,32,Conexión directa
+CTRL.PH,DEBUG.PH,2,Conexión directa
+CTRL.HALT,DEBUG.HALT,1,Conexión directa
+CTRL.CAUSE,DEBUG.CAUSE,4,Conexión directa
+CTRL.RETIRE,DEBUG.RETIRE,1,Conexión directa

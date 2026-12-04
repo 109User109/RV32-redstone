@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.ruff_cache/
+chips/ROM256/servidor/logs/
+chips/ROM256/servidor/world/players/
+chips/ROM256/servidor/world/plots.db-*
