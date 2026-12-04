@@ -15,6 +15,7 @@ LEVER = "lever[face=floor,facing=north,powered=false]"
 LAMP = "redstone_lamp[lit=false]"
 PITCH = 12
 FIRST = 5
+DECK_PITCH = 10
 
 
 class Circuit(Mundo):
@@ -193,29 +194,34 @@ def bypass(m, start, size, vertical=False, final=False):
         m.put(start, 7, 33, COLOR)
 
 
-def stair(m, level, base):
-    """Subida de vidrio plegada. Toma cada cuatro alturas y restaura cada ocho."""
-    x, y, z = base
+def glass_wire(m, x, y, z):
+    m.put(x, y - 1, z, "glass")
+    m.put(x, y, z, "wire")
 
-    def glass(d, h):
-        m.put(x + d, y + h - 1, z, "glass")
-        m.put(x + d, y + h, z, "wire")
 
-    direction = "east"
-    for k in range(level + 1):
-        h = 4 * k
-        glass(3, h)
-        if k % 2 == 0:
-            glass(1, h)
-            m.rep(x + 2, y + h, z, direction)
-            if k < level:
-                m.put(x + 4, y + h, z, COLOR)
-                m.put(x + 4, y + h + 1, z, "wire")
-                glass(3, h + 2)
-                glass(2, h + 3)
-        elif k < level:
-            for dh, d in enumerate((2, 1, 0), 1):
-                glass(d, h + dh)
+def sub_riser(m, decks):
+    """Una toma regenerada por piso. La subida cabe en el margen oeste."""
+    for deck in range(decks):
+        h = 11 + DECK_PITCH * deck
+        glass_wire(m, -3, h, -2)
+        m.rep(-2, h, -2, "east")
+        glass_wire(m, -1, h, -2)
+        if deck + 1 == decks:
+            break
+        m.put(0, h, -2, COLOR)
+        m.put(0, h + 1, -2, "wire")
+        path = [
+            (-1, -2),
+            (-2, -2),
+            (-3, -2),
+            (-4, -2),
+            (-4, -1),
+            (-4, 0),
+            (-3, 0),
+            (-3, -1),
+        ]
+        for dy, (x, z) in enumerate(path, 2):
+            glass_wire(m, x, h + dy, z)
 
 
 def partition(width, group):
@@ -234,9 +240,9 @@ def folded(width, group, switchable=True):
     if switchable:
         m.rep(-5, 11, -2, "east")
         m.wire(-4, 11, -2)
-        stair(m, 4 * (decks - 1), (-4, 11, -2))
+        sub_riser(m, decks)
     for deck, size in enumerate(sizes):
-        dh = 16 * deck
+        dh = DECK_PITCH * deck
         part = Circuit()
         # Repartir SUB a cada celda del grupo.
         if switchable:
@@ -266,32 +272,22 @@ def folded(width, group, switchable=True):
             part.wire(3, 7, 33)
             # Escalera de vidrio dentro del margen oeste. Entrada y salida quedan
             # en líneas distintas para aislar eléctricamente dos pisos sucesivos.
-            path = (
+            path = [
                 (2, 33),
                 (1, 33),
                 (0, 33),
                 (0, 32),
+                (-1, 32),
+                (-1, 31),
                 (0, 31),
                 (0, 30),
                 (1, 30),
                 (2, 30),
-                (4, 31),
-                (4, 32),
-                (3, 32),
-                (2, 32),
-                (1, 32),
-                (1, 31),
-                (1, 30),
-                (2, 30),
-            )
+            ]
             for dy, (x, z) in enumerate(path, 1):
-                part.put(x, 6 + dy, z, "glass")
-                part.put(x, 7 + dy, z, "wire")
-                if dy == 8:
-                    part.rep(3, 15, 30, "east")
-                    part.wire(4, 15, 30)
-            part.wire(3, 23, 30)
-            part.wire(4, 23, 30)
+                glass_wire(part, x, 7 + dy, z)
+            part.rep(3, 7 + DECK_PITCH, 30, "east")
+            part.wire(4, 7 + DECK_PITCH, 30)
         for (x, y, z), block in part.blocks.items():
             m.put(x, y + dh, z, block)
     # La primera entrada de acarreo es el mismo SUB que invierte B.
@@ -458,10 +454,11 @@ def generate(folder, width, group, floors):
             controls[name].append(p)
     box = chip.save(folder / "ADD.schem")
     meta = {
-        "revision": 1,
+        "revision": 2,
         "ancho": width,
         "grupo": group,
         "plegado": floors,
+        "paso_entre_pisos": DECK_PITCH if floors else None,
         "material": COLOR,
         "origen": [0, 0, 0],
         "caja": box,
