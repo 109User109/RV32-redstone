@@ -1,0 +1,349 @@
+{
+  "unidad": "ticks de redstone; se toman el primer cambio de RF y el último asentamiento de los 32 bits de RF como orígenes",
+  "ventana": 1400,
+  "transiciones_por_variante": 28,
+  "motores": [
+    "MCHPRS 0.5.2 normal",
+    "MCHPRS 0.5.2 Redpiler"
+  ],
+  "compartida": {
+    "A acarreo x0→x3": {
+      "Y": {
+        "desde_primer_cambio_RF": 598,
+        "desde_RF_estable": 592
+      }
+    },
+    "A acarreo x3→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 593,
+        "desde_RF_estable": 587
+      }
+    },
+    "A préstamo x0→x6": {
+      "Y": {
+        "desde_primer_cambio_RF": 598,
+        "desde_RF_estable": 598
+      }
+    },
+    "A préstamo x6→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 601,
+        "desde_RF_estable": 601
+      }
+    },
+    "A SLT x0→x4": {
+      "Y": {
+        "desde_primer_cambio_RF": 445,
+        "desde_RF_estable": 445
+      }
+    },
+    "A SLT x4→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 445,
+        "desde_RF_estable": 445
+      }
+    },
+    "A SRA31 x0→x4": {
+      "Y": {
+        "desde_primer_cambio_RF": 490,
+        "desde_RF_estable": 490
+      }
+    },
+    "A SRA31 x4→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 490,
+        "desde_RF_estable": 490
+      }
+    },
+    "A BEQ +2 x0→x6": {
+      "NPC": {
+        "desde_primer_cambio_RF": 502,
+        "desde_RF_estable": 502
+      }
+    },
+    "A BEQ +2 x6→x0": {
+      "NPC": {
+        "desde_primer_cambio_RF": 502,
+        "desde_RF_estable": 502
+      }
+    },
+    "A BLT -4 x5→x4": {
+      "NPC": {
+        "desde_primer_cambio_RF": 488,
+        "desde_RF_estable": 481
+      }
+    },
+    "A BLT -4 x4→x5": {
+      "NPC": {
+        "desde_primer_cambio_RF": 488,
+        "desde_RF_estable": 481
+      }
+    },
+    "A JALR x0→x1": {
+      "NPC": {
+        "desde_primer_cambio_RF": 502,
+        "desde_RF_estable": 500
+      }
+    },
+    "A JALR x1→x0": {
+      "NPC": {
+        "desde_primer_cambio_RF": 502,
+        "desde_RF_estable": 500
+      }
+    },
+    "A JALR +1 x0→x5": {
+      "NPC": {
+        "desde_primer_cambio_RF": 582,
+        "desde_RF_estable": 576
+      }
+    },
+    "A JALR +1 x5→x0": {
+      "NPC": {
+        "desde_primer_cambio_RF": 565,
+        "desde_RF_estable": 559
+      }
+    },
+    "B acarreo x0→x3": {
+      "Y": {
+        "desde_primer_cambio_RF": 552,
+        "desde_RF_estable": 546
+      }
+    },
+    "B acarreo x3→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 554,
+        "desde_RF_estable": 548
+      }
+    },
+    "B préstamo x0→x6": {
+      "Y": {
+        "desde_primer_cambio_RF": 477,
+        "desde_RF_estable": 477
+      }
+    },
+    "B préstamo x6→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 474,
+        "desde_RF_estable": 474
+      }
+    },
+    "B SLTU x0→x4": {
+      "Y": {
+        "desde_primer_cambio_RF": 553,
+        "desde_RF_estable": 553
+      }
+    },
+    "B SLTU x4→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 553,
+        "desde_RF_estable": 553
+      }
+    },
+    "B SRA x0→x7": {
+      "Y": {
+        "desde_primer_cambio_RF": 532,
+        "desde_RF_estable": 531
+      }
+    },
+    "B SRA x7→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 516,
+        "desde_RF_estable": 515
+      }
+    },
+    "B BEQ +2 x0→x6": {
+      "NPC": {
+        "desde_primer_cambio_RF": 471,
+        "desde_RF_estable": 471
+      }
+    },
+    "B BEQ +2 x6→x0": {
+      "NPC": {
+        "desde_primer_cambio_RF": 471,
+        "desde_RF_estable": 471
+      }
+    },
+    "B BLTU -4 x0→x4": {
+      "NPC": {
+        "desde_primer_cambio_RF": 589,
+        "desde_RF_estable": 589
+      }
+    },
+    "B BLTU -4 x4→x0": {
+      "NPC": {
+        "desde_primer_cambio_RF": 589,
+        "desde_RF_estable": 589
+      }
+    }
+  },
+  "dedicada": {
+    "A acarreo x0→x3": {
+      "Y": {
+        "desde_primer_cambio_RF": 559,
+        "desde_RF_estable": 553
+      }
+    },
+    "A acarreo x3→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 516,
+        "desde_RF_estable": 510
+      }
+    },
+    "A préstamo x0→x6": {
+      "Y": {
+        "desde_primer_cambio_RF": 559,
+        "desde_RF_estable": 559
+      }
+    },
+    "A préstamo x6→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 562,
+        "desde_RF_estable": 562
+      }
+    },
+    "A SLT x0→x4": {
+      "Y": {
+        "desde_primer_cambio_RF": 430,
+        "desde_RF_estable": 430
+      }
+    },
+    "A SLT x4→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 430,
+        "desde_RF_estable": 430
+      }
+    },
+    "A SRA31 x0→x4": {
+      "Y": {
+        "desde_primer_cambio_RF": 459,
+        "desde_RF_estable": 459
+      }
+    },
+    "A SRA31 x4→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 459,
+        "desde_RF_estable": 459
+      }
+    },
+    "A BEQ +2 x0→x6": {
+      "NPC": {
+        "desde_primer_cambio_RF": 518,
+        "desde_RF_estable": 518
+      }
+    },
+    "A BEQ +2 x6→x0": {
+      "NPC": {
+        "desde_primer_cambio_RF": 518,
+        "desde_RF_estable": 518
+      }
+    },
+    "A BLT -4 x5→x4": {
+      "NPC": {
+        "desde_primer_cambio_RF": 458,
+        "desde_RF_estable": 451
+      }
+    },
+    "A BLT -4 x4→x5": {
+      "NPC": {
+        "desde_primer_cambio_RF": 458,
+        "desde_RF_estable": 451
+      }
+    },
+    "A JALR x0→x1": {
+      "NPC": {
+        "desde_primer_cambio_RF": 414,
+        "desde_RF_estable": 412
+      }
+    },
+    "A JALR x1→x0": {
+      "NPC": {
+        "desde_primer_cambio_RF": 414,
+        "desde_RF_estable": 412
+      }
+    },
+    "A JALR +1 x0→x5": {
+      "NPC": {
+        "desde_primer_cambio_RF": 546,
+        "desde_RF_estable": 540
+      }
+    },
+    "A JALR +1 x5→x0": {
+      "NPC": {
+        "desde_primer_cambio_RF": 503,
+        "desde_RF_estable": 497
+      }
+    },
+    "B acarreo x0→x3": {
+      "Y": {
+        "desde_primer_cambio_RF": 690,
+        "desde_RF_estable": 684
+      }
+    },
+    "B acarreo x3→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 692,
+        "desde_RF_estable": 686
+      }
+    },
+    "B préstamo x0→x6": {
+      "Y": {
+        "desde_primer_cambio_RF": 588,
+        "desde_RF_estable": 588
+      }
+    },
+    "B préstamo x6→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 585,
+        "desde_RF_estable": 585
+      }
+    },
+    "B SLTU x0→x4": {
+      "Y": {
+        "desde_primer_cambio_RF": 471,
+        "desde_RF_estable": 471
+      }
+    },
+    "B SLTU x4→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 471,
+        "desde_RF_estable": 471
+      }
+    },
+    "B SRA x0→x7": {
+      "Y": {
+        "desde_primer_cambio_RF": 596,
+        "desde_RF_estable": 595
+      }
+    },
+    "B SRA x7→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 595,
+        "desde_RF_estable": 594
+      }
+    },
+    "B BEQ +2 x0→x6": {
+      "NPC": {
+        "desde_primer_cambio_RF": 528,
+        "desde_RF_estable": 528
+      }
+    },
+    "B BEQ +2 x6→x0": {
+      "NPC": {
+        "desde_primer_cambio_RF": 528,
+        "desde_RF_estable": 528
+      }
+    },
+    "B BLTU -4 x0→x4": {
+      "NPC": {
+        "desde_primer_cambio_RF": 492,
+        "desde_RF_estable": 492
+      }
+    },
+    "B BLTU -4 x4→x0": {
+      "NPC": {
+        "desde_primer_cambio_RF": 492,
+        "desde_RF_estable": 492
+      }
+    }
+  }
+}

@@ -1,5 +1,7 @@
 # Computadora RISC-V de 32 bits para Minecraft
 
+**La ficha siguiente es 12 · STATE.** [Informe de traspaso, estado de los módulos y plan de ensamblado](ESTADO-PROYECTO.md)
+
 **Primera tarea para Codex:** abrí esta carpeta como proyecto y pegá el siguiente pedido.
 
 > Leé AGENTS.md y fichas/01-ROM256.md. Diseñá físicamente solo el primer banco de ROM: 256 palabras de 32 bits, con 8 bits de dirección de palabra. Elegí la geometría más compacta que puedas cablear y repetir en el plot. Usá los dos bancos de prueba, entregá el generador, la pieza .schem y los pines, y compará dos bancos conectados. Registrá dimensiones y retardo; dejá las medidas del servidor como pendientes si no podés ejecutarlo.
