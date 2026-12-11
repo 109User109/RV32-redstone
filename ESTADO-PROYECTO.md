@@ -4,6 +4,8 @@
 
 La rama del proyecto es `main`. Todos los comandos de estos informes parten del directorio que contiene `AGENTS.md`. [Repositorio de 109User109](https://github.com/109User109/RV32-redstone)
 
+Antes de redibujar EX, ver el [prototipo de cruces bajos en la parcela (3,0)](chips/EX/cruces/LEEME.md). Permite comparar el coste de cada cruce con acercar o girar los chips. Para atribuir una reducción de tamaño o de latencia a EX hay que volver a medir la unidad completa con RF e IMM.
+
 ## Qué abrir al retomar
 
 1. [AGENTS.md](AGENTS.md) define las entregas por módulo. [Contrato de la placa](placa/CONTRATO.md) fija la ISA RV32I, las fases, las señales activas y el mapa de direcciones.

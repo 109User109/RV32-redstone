@@ -76,3 +76,7 @@ done
 ```
 
 El próximo paso reproducible es capturar Y y NPC de este montaje en TMP y NEXT y capturar RF.B en SD bajo el mismo EXEC_EN. En el siguiente RETIRE, comprobar PC=NEXT y repetir con RESET simultáneo.
+
+## Prototipo de cableado para una redistribución de EX
+
+En la parcela (3,0) hay dos muestras de cruces con repetidores y un solo bloque de desnivel. El generador también exporta una matriz de 32 × 32 líneas. Los tiempos de EX de este informe corresponden a la revisión 1. [Esquemas de los cruces, medidas y acceso a la parcela](cruces/LEEME.md)
