@@ -6,7 +6,7 @@
     "MCHPRS 0.5.2 normal",
     "MCHPRS 0.5.2 Redpiler"
   ],
-  "compartida": {
+  "rev1_compartida": {
     "A acarreo x0→x3": {
       "Y": {
         "desde_primer_cambio_RF": 598,
@@ -176,7 +176,7 @@
       }
     }
   },
-  "dedicada": {
+  "rev1_dedicada": {
     "A acarreo x0→x3": {
       "Y": {
         "desde_primer_cambio_RF": 559,
@@ -343,6 +343,176 @@
       "NPC": {
         "desde_primer_cambio_RF": 492,
         "desde_RF_estable": 492
+      }
+    }
+  },
+  "rev2_compartida": {
+    "A acarreo x0→x3": {
+      "Y": {
+        "desde_primer_cambio_RF": 518,
+        "desde_RF_estable": 512
+      }
+    },
+    "A acarreo x3→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 516,
+        "desde_RF_estable": 510
+      }
+    },
+    "A préstamo x0→x6": {
+      "Y": {
+        "desde_primer_cambio_RF": 454,
+        "desde_RF_estable": 454
+      }
+    },
+    "A préstamo x6→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 457,
+        "desde_RF_estable": 457
+      }
+    },
+    "A SLT x0→x4": {
+      "Y": {
+        "desde_primer_cambio_RF": 457,
+        "desde_RF_estable": 457
+      }
+    },
+    "A SLT x4→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 457,
+        "desde_RF_estable": 457
+      }
+    },
+    "A SRA31 x0→x4": {
+      "Y": {
+        "desde_primer_cambio_RF": 399,
+        "desde_RF_estable": 399
+      }
+    },
+    "A SRA31 x4→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 399,
+        "desde_RF_estable": 399
+      }
+    },
+    "A BEQ +2 x0→x6": {
+      "NPC": {
+        "desde_primer_cambio_RF": 450,
+        "desde_RF_estable": 450
+      }
+    },
+    "A BEQ +2 x6→x0": {
+      "NPC": {
+        "desde_primer_cambio_RF": 450,
+        "desde_RF_estable": 450
+      }
+    },
+    "A BLT -4 x5→x4": {
+      "NPC": {
+        "desde_primer_cambio_RF": 438,
+        "desde_RF_estable": 431
+      }
+    },
+    "A BLT -4 x4→x5": {
+      "NPC": {
+        "desde_primer_cambio_RF": 438,
+        "desde_RF_estable": 431
+      }
+    },
+    "A JALR x0→x1": {
+      "NPC": {
+        "desde_primer_cambio_RF": 300,
+        "desde_RF_estable": 298
+      }
+    },
+    "A JALR x1→x0": {
+      "NPC": {
+        "desde_primer_cambio_RF": 300,
+        "desde_RF_estable": 298
+      }
+    },
+    "A JALR +1 x0→x5": {
+      "NPC": {
+        "desde_primer_cambio_RF": 517,
+        "desde_RF_estable": 511
+      }
+    },
+    "A JALR +1 x5→x0": {
+      "NPC": {
+        "desde_primer_cambio_RF": 502,
+        "desde_RF_estable": 496
+      }
+    },
+    "B acarreo x0→x3": {
+      "Y": {
+        "desde_primer_cambio_RF": 512,
+        "desde_RF_estable": 506
+      }
+    },
+    "B acarreo x3→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 510,
+        "desde_RF_estable": 504
+      }
+    },
+    "B préstamo x0→x6": {
+      "Y": {
+        "desde_primer_cambio_RF": 425,
+        "desde_RF_estable": 425
+      }
+    },
+    "B préstamo x6→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 422,
+        "desde_RF_estable": 422
+      }
+    },
+    "B SLTU x0→x4": {
+      "Y": {
+        "desde_primer_cambio_RF": 529,
+        "desde_RF_estable": 529
+      }
+    },
+    "B SLTU x4→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 529,
+        "desde_RF_estable": 529
+      }
+    },
+    "B SRA x0→x7": {
+      "Y": {
+        "desde_primer_cambio_RF": 439,
+        "desde_RF_estable": 438
+      }
+    },
+    "B SRA x7→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 430,
+        "desde_RF_estable": 429
+      }
+    },
+    "B BEQ +2 x0→x6": {
+      "NPC": {
+        "desde_primer_cambio_RF": 522,
+        "desde_RF_estable": 522
+      }
+    },
+    "B BEQ +2 x6→x0": {
+      "NPC": {
+        "desde_primer_cambio_RF": 522,
+        "desde_RF_estable": 522
+      }
+    },
+    "B BLTU -4 x0→x4": {
+      "NPC": {
+        "desde_primer_cambio_RF": 503,
+        "desde_RF_estable": 503
+      }
+    },
+    "B BLTU -4 x4→x0": {
+      "NPC": {
+        "desde_primer_cambio_RF": 503,
+        "desde_RF_estable": 503
       }
     }
   }

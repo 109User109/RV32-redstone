@@ -1,8 +1,8 @@
 // Banco de bloques para el motor y Redpiler de MCHPRS 0.5.2.
-use mchprs_blocks::{blocks::Block, BlockPos};
+use mchprs_blocks::{BlockPos, blocks::Block};
 use mchprs_redpiler::{Compiler, CompilerOptions};
 use mchprs_schematic::{load_schematic, paste_clipboard};
-use mchprs_world::{testing::TestWorld, World};
+use mchprs_world::{World, testing::TestWorld};
 use std::{
     env,
     io::{self, BufRead},
@@ -36,7 +36,7 @@ fn tick(world: &mut TestWorld) {
 }
 
 // Plot de demostración independiente, anclado cerca de la aparición inicial.
-fn snapshot(world: &TestWorld, size: [i32; 3], origin: BlockPos, path: &str) {
+fn snapshot(world: &TestWorld, size: [i32; 3], origin: BlockPos, path: &str, rom: bool) {
     use mchprs_save_data::plot_data::{ChunkData, PlotData, Tps, WorldSendRate};
     let mut plot = TestWorld::new(32, 24, 32);
     for chunk in plot.chunks.iter_mut() {
@@ -49,6 +49,8 @@ fn snapshot(world: &TestWorld, size: [i32; 3], origin: BlockPos, path: &str) {
         }
     }
     let [width, height, depth] = size;
+    assert!(origin.x >= 0 && origin.x + width <= 512 && origin.z >= 0 && origin.z + depth <= 512);
+    assert!(origin.y >= 8 && origin.y + height <= 384);
     // Meseta maciza que sostiene el laboratorio a la altura de aparición.
     for x in origin.x - 5..origin.x + width + 5 {
         for z in origin.z - 9..origin.z + depth + 5 {
@@ -61,6 +63,10 @@ fn snapshot(world: &TestWorld, size: [i32; 3], origin: BlockPos, path: &str) {
         for z in 0..depth {
             for x in 0..width {
                 let block = world.get_block_raw(BlockPos::new(x, y, z));
+                let pos = BlockPos::new(x, y, z);
+                if let Some(entity) = world.get_block_entity(pos) {
+                    plot.set_block_entity(origin + pos, entity.clone());
+                }
                 if block != 0 {
                     plot.set_block_raw(
                         BlockPos::new(origin.x + x, origin.y + y, origin.z + z),
@@ -70,60 +76,62 @@ fn snapshot(world: &TestWorld, size: [i32; 3], origin: BlockPos, path: &str) {
             }
         }
     }
-    // Pasarela de aparición al norte del montaje.
-    for x in 125..132 {
-        for z in 124..=origin.z {
-            plot.set_block(BlockPos::new(x, 127, z), Block::StoneBricks);
+    if rom {
+        // Pasarela de aparición al norte del montaje.
+        for x in 125..132 {
+            for z in 124..=origin.z {
+                plot.set_block(BlockPos::new(x, 127, z), Block::StoneBricks);
+            }
         }
-    }
-    let center = origin.x + width / 2;
-    let sign = |plot: &mut TestWorld, pos: BlockPos, lines: [&str; 4]| {
-        use mchprs_blocks::block_entities::{BlockEntity, SignBlockEntity};
-        plot.set_block(pos, Block::from_name("minecraft:oak_sign").unwrap());
-        let front_rows = lines.map(|line| format!(r#"{{"text":"{line}"}}"#));
-        plot.set_block_entity(
-            pos,
-            BlockEntity::Sign(Box::new(SignBlockEntity {
-                back_rows: front_rows.clone(),
-                front_rows,
-            })),
-        );
-    };
-    sign(
-        &mut plot,
-        BlockPos::new(126, 128, 129),
-        ["ROM256 x 32", "2 bancos", "Palancas abajo", "Luces arriba"],
-    );
-    for x in center - 1..=center + 1 {
-        for z in origin.z + 1..=origin.z + 31 {
-            plot.set_block(BlockPos::new(x, origin.y + 4, z), Block::StoneBricks);
-        }
-    }
-    for i in 0..8 {
+        let center = origin.x + width / 2;
+        let sign = |plot: &mut TestWorld, pos: BlockPos, lines: [&str; 4]| {
+            use mchprs_blocks::block_entities::{BlockEntity, SignBlockEntity};
+            plot.set_block(pos, Block::from_name("minecraft:oak_sign").unwrap());
+            let front_rows = lines.map(|line| format!(r#"{{"text":"{line}"}}"#));
+            plot.set_block_entity(
+                pos,
+                BlockEntity::Sign(Box::new(SignBlockEntity {
+                    back_rows: front_rows.clone(),
+                    front_rows,
+                })),
+            );
+        };
         sign(
             &mut plot,
-            BlockPos::new(center - 1, origin.y + 5, origin.z + 2 + 4 * i),
-            [&format!("A[{i}]"), &format!("peso {}", 1 << i), "", ""],
+            BlockPos::new(126, 128, 129),
+            ["ROM256 x 32", "2 bancos", "Palancas abajo", "Luces arriba"],
         );
-    }
-    let lamp_y = origin.y + height - 4;
-    for i in (0..32).step_by(4) {
+        for x in center - 1..=center + 1 {
+            for z in origin.z + 1..=origin.z + 31 {
+                plot.set_block(BlockPos::new(x, origin.y + 4, z), Block::StoneBricks);
+            }
+        }
+        for i in 0..8 {
+            sign(
+                &mut plot,
+                BlockPos::new(center - 1, origin.y + 5, origin.z + 2 + 4 * i),
+                [&format!("A[{i}]"), &format!("peso {}", 1 << i), "", ""],
+            );
+        }
+        let lamp_y = origin.y + height - 4;
+        for i in (0..32).step_by(4) {
+            sign(
+                &mut plot,
+                BlockPos::new(center, lamp_y + 1, origin.z + 35 + 2 * i),
+                [&format!("Q[{i}]"), "LSB del grupo", "", ""],
+            );
+        }
         sign(
             &mut plot,
-            BlockPos::new(center, lamp_y + 1, origin.z + 35 + 2 * i),
-            [&format!("Q[{i}]"), "LSB del grupo", "", ""],
+            BlockPos::new(center, origin.y + 5, origin.z + 31),
+            [
+                "Arriba: A[8]",
+                "0 = banco A",
+                "1 = banco B",
+                "32 luces al sur",
+            ],
         );
     }
-    sign(
-        &mut plot,
-        BlockPos::new(center, origin.y + 5, origin.z + 31),
-        [
-            "Arriba: A[8]",
-            "0 = banco A",
-            "1 = banco B",
-            "32 luces al sur",
-        ],
-    );
     assert!(world.to_be_ticked.is_empty());
     let data = PlotData {
         tps: Tps::Limited(100),
@@ -187,7 +195,7 @@ fn main() {
             }
         }
     }
-    for _ in 0..256 {
+    for _ in 0..if mode == "parcela" { 1800 } else { 256 } {
         tick(&mut world);
     }
     if let Some(destination) = args.next() {
@@ -197,6 +205,7 @@ fn main() {
             [x, y, z],
             BlockPos::new(coordinate(), coordinate(), coordinate()),
             &destination,
+            mode != "parcela",
         );
     }
     if compiled {

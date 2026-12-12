@@ -1,10 +1,25 @@
-# 11 · EX, unidad de ejecución RV32I · revisión 1
+# 11 · EX, unidad de ejecución RV32I · revisión 2
 
 EX calcula dos palabras de 32 bits en paralelo. **Y** es el resultado de la operación, la dirección efectiva de un acceso a memoria o el enlace PC+4 de un salto. **NPC** es la dirección de la siguiente instrucción. Es una pieza combinacional de hormigón azul para Minecraft Java 1.20.4 y MCHPRS 0.5.2.
 
-## Entrar y probarla
+## Revisión 2 · cableado bajo
 
-Servidor local `127.0.0.1:25565`. Usá **`/tp 1308 10 147`** y mirá al sur (+Z). La parcela es (2,0). El montaje tiene origen mundial (1028,8,8) y rotación cero. El mando **PC[2]** está en (1308,9,151). Las lámparas de resultado y destino quedan arriba, en las alturas mundiales 17 y 25. Aumentan de peso hacia +X; cada cuarto bit lleva un cartel.
+En `127.0.0.1:25565` usá **`/tp 2332 10 143`** y mirá al sur (+Z). La parcela (4,0) tiene origen (2052,8,4), sin giro. PC[2] está en (2332,9,147). Y y NPC se leen en las alturas mundiales 17 y 25, con el peso creciendo hacia +X. La versión anterior sigue en (2,0) para comparar. La parcela (5,0) incorpora [STATE](../STATE/ESTADO.md).
+
+Se conservaron los 200 pines y el sumador compartido. Se redistribuyeron las cuatro columnas lógicas, SHIFT, el control y ADD. Antes se reservaban ocho bloques de altura por plano. Ahora la salida en Z de un plano y la entrada del siguiente consultan la misma tabla de ocupación, con un paso de cuatro bloques. En X se aprovechan dos filas por cada ocho bloques de fondo. Las redes con pines más altos se ubican primero. Quedan 23 planos y 409 redes, sin troncales sobre la reserva frontal de STATE.
+
+| Misma carga de RF e IMM | Rev. 1 | Rev. 2 |
+|---|---:|---:|
+| Caja X × Y × Z | 495 × 185 × 473 | 495 × 97 × 505 |
+| Huella X × Z | 234.135 | 249.975 |
+| Bloques de EX | 693.413 | 639.715 |
+| Bloques con vecinos y cargas | 820.522 | 766.824 |
+| RF estable hasta Y, máximo observado | 601 | 529 |
+| RF estable hasta NPC, máximo observado | 589 | 522 |
+
+Se ahorran 88 bloques de alto y 53.698 bloques colocados a cambio de 32 de fondo. El volumen de la caja baja un 44,0 %. El paso con aire es (496,98,506). Las dos reservas de [pines.json](pines.json) están libres en toda la altura de EX sola.
+
+Los dos motores aprobaron los 803 casos directos y 36 integrados de la revisión 2. Las 28 transiciones medidas dieron tiempos idénticos en ambos motores. [Mediciones de las dos revisiones](mediciones.json). Se volvió a cargar la parcela guardada en el motor normal y se leyó la secuencia de las 64 lámparas al encender y apagar PC[2].
 
 El panel arranca en **JAL x1,+12**, instrucción 00C000EF. Todos los valores de esta tabla están en hexadecimal.
 
@@ -13,9 +28,9 @@ El panel arranca en **JAL x1,+12**, instrucción 00C000EF. Todos los valores de 
 | Apagada | 40 | 44 | 4C |
 | Encendida | 44 | 48 | 50 |
 
-## Implementación y elección
+## Comparación original de sumadores · revisión 1
 
-En la variante instalada, un selector entrega A o PC al primer operando del sumador. El segundo recibe B o I según la instrucción. Así se aprovecha ADD para aritmética, direcciones efectivas y destinos relativos. Otro circuito calcula PC+4 en cuatro pisos de ocho bits. CMP produce igualdad y las dos comparaciones de orden. SHIFT toma los cinco bits bajos de la distancia. Los selectores de salida implementan las operaciones lógicas, el paso directo de I en LUI, el enlace de los saltos y la selección del próximo PC. JALR limpia el bit 0 de A+I. El sumador, el comparador y el desplazador se importan de las piezas ya publicadas.
+En la variante compartida, un selector entrega A o PC al primer operando del sumador. El segundo recibe B o I según la instrucción. Así se aprovecha ADD para aritmética, direcciones efectivas y destinos relativos. Otro circuito calcula PC+4 en cuatro pisos de ocho bits. CMP produce igualdad y las dos comparaciones de orden. SHIFT toma los cinco bits bajos de la distancia. Los selectores de salida implementan las operaciones lógicas, el paso directo de I en LUI, el enlace de los saltos y la selección del próximo PC. JALR limpia el bit 0 de A+I. El sumador, el comparador y el desplazador se importan de las piezas ya publicadas.
 
 Se construyó también una variante con un segundo ADD de 32 bits para PC+I. Ambas tienen la misma interfaz y entregan Y y NPC en la misma fase EXEC. Cada salida cargó un repetidor y una lámpara. La tabla incluye soportes, pines y cableado. La huella es el rectángulo X × Z que hay que ubicar en el mundo.
 
@@ -33,9 +48,9 @@ Se construyó también una variante con un segundo ADD de 32 bits para PC+I. Amb
 
 El compartido ahorra **30.337 bloques** y reduce el peor tiempo del conjunto en **91 ticks** contando desde el primer cambio del registro, o en **85 ticks** contando desde que los 32 bits de RF están estables. El dedicado da el menor retardo hacia NPC. La pieza sigue ocupando casi una parcela en planta; los recorridos de los buses entre piezas pesan en el tiempo de ejecución. Parte del espacio frontal ya aloja a RF e IMM. La caja por sí sola no da la velocidad de la CPU.
 
-## Pines y espacio para conectar STATE
+## Pines comunes a ambas revisiones
 
-Origen local (0,0,0). El paso para repetir la caja dejando un bloque de aire es **(496,186,474)**. Los conectores son repetidores activos en alto. Todos están en Z=144, cara norte. El bloque de empalme queda en Z=143. Los buses se enumeran del bit 0 al 31.
+Origen local (0,0,0). Los conectores son repetidores activos en alto. Todos están en Z=144, cara norte. El bloque de empalme queda en Z=143. Los buses se enumeran del bit 0 al 31.
 
 | Puerto | Sentido | Coordenadas locales |
 |---|---|---|
@@ -46,9 +61,9 @@ Origen local (0,0,0). El paso para repetir la caja dejando un bloque de aire es 
 
 RF se gira 90° en planta. Su punto local (x,y,z) pasa a (160−z,y,8+x). IMM se traslada a (164,0,99). Sus 96 salidas de datos terminan a dos bloques de los pines de EX: **un repetidor por bit** completa el enlace. El tamaño del montaje integrado se conserva porque los dos vecinos entran en los huecos previstos.
 
-Frente a los buses PC/Y/NPC, el rectángulo X=270..404, Z=64..143 queda libre en la pieza integrable desde Y=0 hasta Y=70 inclusive. La reserva para DEC tiene X=166..248, Z=21..92 y Y=0..68. Las reservas describen espacio medido en EX: todavía hay que colocar STATE, distribuir B, unir los mandos de DEC y validar los márgenes de esos cables. En la maqueta jugable hay lámparas y palancas en el frente. La pieza para ensamblar es EX.schem. [Pines exactos, cargas, reservas y sondas](pines.json)
+En la revisión 2 los tres buses del frente enlazan directamente con STATE. El banco integrado de STATE usa el hueco contiguo a la reserva para sus mandos. Se mantienen separados el ensayo de EX con PC manual y el de STATE con PC registrado.
 
-## Qué se verificó
+## Validación original de la revisión 1
 
 - **803 vectores por variante, en motor normal y Redpiler.** Los controles recorren las 16 clases de OP, los ocho códigos F3 y los dos estados de ALT. Hay casos de bit individual, desbordamiento, comparación con signo, direcciones y datos pseudoaleatorios de semilla fija. Se leen los 32 bits de Y y los 32 de NPC en los pines y en las cargas.
 - **36 casos por variante con RF e IMM reales.** Se escriben siete registros por flanco, se leen palabras mediante RS1 y RS2 y se lleva una instrucción a IMM. Los controles OP en EX e IMM reciben la misma clase mediante dos juegos de mandos. La distribución común desde DEC queda para el ensamblado.
@@ -61,7 +76,7 @@ Frente a los buses PC/Y/NPC, el rectángulo X=270..404, Z=64..143 queda libre en
 
 [Generador](generar.py) · [Pieza integrable](EX.schem) · [Ensayo directo](ensayo.schem) · [RF + IMM + EX](integracion.schem) · [Laboratorio jugable](laboratorio.schem) · [Traspaso y plan restante](../../ESTADO-PROYECTO.md)
 
-Desde la raíz del repositorio, con Python 3.10 o superior y el motor del proyecto:
+Desde la raíz del repositorio. El generador actual produce la compartida de revisión 2 y la dedicada original. La compartida de revisión 1 se conserva en el commit fc7a1d9.
 
 ```sh
 motor=$(chips/ROM256/compilar-motor.sh | tail -n 1)
@@ -75,8 +90,8 @@ for variante in compartida dedicada; do
 done
 ```
 
-El próximo paso reproducible es capturar Y y NPC de este montaje en TMP y NEXT y capturar RF.B en SD bajo el mismo EXEC_EN. En el siguiente RETIRE, comprobar PC=NEXT y repetir con RESET simultáneo.
+Para reconstruir una copia independiente de la parcela de EX, ejecutar `"$motor" chips/EX/laboratorio.schem parcela "$dest/p4,0" 4 8 4 </dev/null`.
 
-## Prototipo de cableado para una redistribución de EX
+## Cruces de un bloque
 
-En la parcela (3,0) hay dos muestras de cruces con repetidores y un solo bloque de desnivel. El generador también exporta una matriz de 32 × 32 líneas. Los tiempos de EX de este informe corresponden a la revisión 1. [Esquemas de los cruces, medidas y acceso a la parcela](cruces/LEEME.md)
+La parcela (3,0) conserva las [muestras y matrices de prueba](cruces/LEEME.md). El panel de STATE usa tres puentes de este tipo. Las troncales largas de EX aprovechan el espacio compartido entre planos sin insertar un repetidor en cada intersección.

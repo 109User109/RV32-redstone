@@ -27,9 +27,9 @@ PORTS = {
 }
 
 
-def macro(name):
+def macro(name, scheme=None):
     folder = HERE.parent / name
-    raw = gzip.decompress((folder / (name + ".schem")).read_bytes())
+    raw = gzip.decompress((folder / ((scheme or name) + ".schem")).read_bytes())
 
     def pos(t, k):
         return (
@@ -251,12 +251,28 @@ def generate(folder, shared):
     p = interface(parts.part("interfaz"))
     arithmetic(parts, shared)
     planes(parts, shared)
-    places = stacked(parts, 126 if shared else 125, 16 if shared else 3)
+    if shared:
+        # Mantener el frente de la revisión 1. Las tomas de SHIFT quedan
+        # fuera del solape con el control y el borde norte del sumador.
+        places = {
+            "interfaz": (24, 144, False),
+            "SHIFT": (660, -112, True),
+            "bits0": (148, 104, True),
+            "bits1": (-120, 216, False),
+            "bits2": (52, 128, False),
+            "bits3": (20, 176, False),
+            "alu": (204, 0, False, 28),
+            "CMP": (444, 40, True),
+            "control": (112, 64, False, 28),
+            "inc": (328, -360, False),
+        }
+    else:
+        places = stacked(parts, 125, 3)
     w = parts.assemble(places)
     m = w.m
     dx, dz, *_ = places["interfaz"]
     p = {n: [(x + dx, y, z + dz) for x, y, z in pts] for n, pts in p.items()}
-    wiring = w.connect()
+    wiring = w.connect(front=155 if shared else 0, compact=shared)
     box = m.save(folder / "EX.schem")
     test = Board()
     for (x, h, z), b in m.blocks.items():
@@ -276,7 +292,7 @@ def generate(folder, shared):
             controls[n].append(point)
     data = {
         "ancho": 32,
-        "revision": 1,
+        "revision": 2 if shared else 1,
         "origen": [0, 0, 0],
         "caja": box,
         "ocupados": len(m.blocks),

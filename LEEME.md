@@ -1,10 +1,8 @@
 # Computadora RISC-V de 32 bits para Minecraft
 
-**La ficha siguiente es 12 · STATE.** [Informe de traspaso, estado de los módulos y plan de ensamblado](ESTADO-PROYECTO.md)
+**La ficha siguiente es 13 · CLOCK.** [Informe de traspaso, estado de los módulos y plan de ensamblado](ESTADO-PROYECTO.md)
 
-**Primera tarea para Codex:** abrí esta carpeta como proyecto y pegá el siguiente pedido.
-
-> Leé AGENTS.md y fichas/01-ROM256.md. Diseñá físicamente solo el primer banco de ROM: 256 palabras de 32 bits, con 8 bits de dirección de palabra. Elegí la geometría más compacta que puedas cablear y repetir en el plot. Usá los dos bancos de prueba, entregá el generador, la pieza .schem y los pines, y compará dos bancos conectados. Registrá dimensiones y retardo; dejá las medidas del servidor como pendientes si no podés ejecutarlo.
+**Probar el último montaje.** En Java 1.20.4 entrá a `127.0.0.1:25565` y usá `/tp 2846 21 106`. Mirá al sur. [Panel de STATE y prueba de JAL](chips/STATE/ESTADO.md) · [EX con cableado bajo](chips/EX/ESTADO.md)
 
 **Cómo continuar.** Abrí el Manual de diseño para ver el plano completo. Para cada sesión siguiente alcanzan AGENTS.md, la ficha correspondiente y el estado del chip anterior. Las fichas son briefs de ingeniería: especifican entradas, salidas, comportamiento, ensayos y conexión. Codex elige cómo construir las estructuras y puede rediseñarlas mientras respete el contrato. El tamaño de palabra es siempre de 32 bits en la CPU, la ROM de instrucciones y el bus principal.
 

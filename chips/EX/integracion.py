@@ -5,7 +5,7 @@ from cableado import Board
 from REG.generar import LAMP, LEVER
 from IMM.laboratorio import label_entities
 
-ORIGEN_MUNDO = (1028, 8, 8)
+ORIGEN_MUNDO = (2052, 8, 4)
 
 
 def build(chip, pins, gap, macro, folder):

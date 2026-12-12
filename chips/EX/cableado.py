@@ -73,11 +73,18 @@ class Wiring:
         else:
             self.sinks[signal].append(pt)
 
-    def connect(self):
+    def connect(self, front=0, compact=True):
+        # El trazado de la revisión 1 permite repetir la comparación original.
+        pitch, margin, offsets = (4, 48, (3, 5)) if compact else (8, 16, (4,))
         sites = [p for bus in self.sinks.values() for p in bus] + list(
             self.src.values()
         )
-        rows = range(min(z for _, _, z in sites) + 4, max(z for _, _, z in sites), 8)
+        rows = [
+            z + d
+            for z in range(min(z for _, _, z in sites), max(z for _, _, z in sites), 8)
+            for d in offsets
+            if z + d >= front
+        ]
         # Cada tramo pasa por encima de los bloques que cruza; las señales
         # cortas pueden quedarse por debajo de la cubierta más alta.
         base = 4
@@ -102,13 +109,16 @@ class Wiring:
                 )
             return 3 + max((roof.get(k, -3) for k in cells), default=0)
 
-        layers = []
+        space = defaultdict(list)
+        layers = 0
         lengths = []
 
-        # Se asignan primero las redes de mayor fan-out y longitud.
+        # Primero los bornes altos, con menos opciones. Las vías Z de salida
+        # y entrada a planos contiguos comparten altura y tabla de ocupación.
         def priority(net):
             pts = [self.src[net], *self.sinks[net]]
             return (
+                -max(p[1] for p in pts) if compact else 0,
                 -len(pts),
                 -sum(max(p[i] for p in pts) - min(p[i] for p in pts) for i in (0, 2)),
                 net,
@@ -127,7 +137,7 @@ class Wiring:
             choices = sorted(rows, key=lambda r: abs(r - mid))
             allowed = {}
             for row in choices:
-                if row < min(zs) - 16 or row > max(zs) + 16:
+                if row < min(zs) - margin or row > max(zs) + margin:
                     continue
                 source_lim = (
                     clearance(
@@ -143,18 +153,20 @@ class Wiring:
                     source_lim, cols_lim, clearance("h", row, xl, xr) - 2
                 )
             for level in range(48):
-                if level == len(layers):
-                    layers.append(defaultdict(list))
-                space = layers[level]
+                plane = base + pitch * level
                 for row, limit in allowed.items():
-                    if base + 8 * level < limit:
+                    if plane < limit:
                         continue
                     paths = [
-                        (("h", row), xl, xr),
-                        (("s", origin[0]), min(row, origin[2]), max(row, origin[2])),
+                        ((plane + 2, row), xl, xr),
+                        (
+                            (plane + 4, origin[0]),
+                            min(row, origin[2]),
+                            max(row, origin[2]),
+                        ),
                     ]
                     paths.extend(
-                        (("d", x), min(row, min(dest)), max(row, max(dest)))
+                        ((plane, x), min(row, min(dest)), max(row, max(dest)))
                         for x, dest in columns.items()
                     )
                     if all(
@@ -169,12 +181,13 @@ class Wiring:
                 break
             else:
                 raise ValueError(("no hay capa de cableado", name))
-            y = base + 8 * level
-            self.route(origin, ends, columns, row, y)
+            layers = max(layers, level + 1)
+            y = plane
+            self.route(origin, ends, columns, row, y, compact)
             lengths.append((name, level, row))
-        return {"planos": len(layers), "redes": len(lengths), "altura_inicial": base}
+        return {"planos": layers, "redes": len(lengths), "altura_inicial": base}
 
-    def route(self, origin, ends, columns, row, y):
+    def route(self, origin, ends, columns, row, y, compact):
         m = self.m
         sx, sh, sz = origin
         src_y = y + 4
@@ -207,7 +220,7 @@ class Wiring:
                 # Coordenadas de toma múltiplos de ocho. Nunca poner ahí un repetidor.
                 start = row + step
                 distance = abs(target - start)
-                boosters = [i for i in range(6, distance, 8)]
+                boosters = range(9, distance, 12) if compact else range(6, distance, 8)
                 m.line((x + 2, y, start), (x + 2, y, target), boosters)
         for x, h, z in ends:
             m.rep(x + 1, y, z, "west")
