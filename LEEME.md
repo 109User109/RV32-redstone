@@ -1,8 +1,8 @@
 # Computadora RISC-V de 32 bits para Minecraft
 
-**La ficha siguiente es 14 · CTRL.** [Informe de traspaso, estado de los módulos y plan de ensamblado](ESTADO-PROYECTO.md)
+**La ficha siguiente es 15 · LANE.** [Informe de traspaso, estado de los módulos y plan de ensamblado](ESTADO-PROYECTO.md)
 
-**Probar el último montaje.** En Java 1.20.4 entrá a `127.0.0.1:25565` y usá `/tp 4392 21 107`. Mirá al este y abajo. [CLOCK con paso manual y marcha continua](chips/CLOCK/ESTADO.md) · [EX en 32 carriles paralelos](chips/EX/ESTADO.md) · [Antes y después](chips/EX/comparacion.png)
+**Probar el último montaje.** En Java 1.20.4 entrá a `127.0.0.1:25565` y usá `/tp 5955 21 97`. Mirá al norte y abajo. [CTRL con fases automáticas y diagnóstico](chips/CTRL/ESTADO.md) · [CLOCK con paso manual y marcha continua](chips/CLOCK/ESTADO.md) · [EX en 32 carriles paralelos](chips/EX/ESTADO.md) · [Antes y después](chips/EX/comparacion.png)
 
 **Cómo continuar.** Abrí el Manual de diseño para ver el plano completo. Para cada sesión siguiente alcanzan AGENTS.md, la ficha correspondiente y el estado del chip anterior. Las fichas son briefs de ingeniería: especifican entradas, salidas, comportamiento, ensayos y conexión. Codex elige cómo construir las estructuras y puede rediseñarlas mientras respete el contrato. El tamaño de palabra es siempre de 32 bits en la CPU, la ROM de instrucciones y el bus principal.
 

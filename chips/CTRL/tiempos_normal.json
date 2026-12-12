@@ -1,0 +1,40 @@
+{
+  "ticks_PH_intermedia": 0,
+  "ticks_solapados": 0,
+  "flancos": 143,
+  "retiros": 10,
+  "tiempos": {
+    "PH": {
+      "subida": 42,
+      "bajada": 42
+    },
+    "FETCH_EN": {
+      "subida": 41,
+      "bajada": 41
+    },
+    "EXEC_EN": {
+      "subida": 41,
+      "bajada": 41
+    },
+    "RETIRE": {
+      "subida": 41,
+      "bajada": 41
+    },
+    "RF_WE": {
+      "subida": 42,
+      "bajada": 42
+    },
+    "STORE": {
+      "subida": 41,
+      "bajada": 41
+    },
+    "CAUSE": {
+      "subida": 12,
+      "bajada": 12
+    },
+    "HALT": {
+      "subida": 12,
+      "bajada": 12
+    }
+  }
+}
