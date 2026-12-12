@@ -1,0 +1,18 @@
+{
+  "Y 0 a 1": {
+    "desde_CLK_en_RF": 559,
+    "margen_con_setup_24": 185
+  },
+  "Y 1 a 0": {
+    "desde_CLK_en_RF": 559,
+    "margen_con_setup_24": 185
+  },
+  "NPC 2 a 4": {
+    "desde_CLK_en_RF": 546,
+    "margen_con_setup_24": 198
+  },
+  "NPC 4 a 2": {
+    "desde_CLK_en_RF": 546,
+    "margen_con_setup_24": 198
+  }
+}

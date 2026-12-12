@@ -11,7 +11,7 @@ use std::{
 
 fn power(world: &TestWorld, pos: BlockPos) -> bool {
     match world.get_block(pos) {
-        Block::Lever { powered, .. } => powered,
+        Block::Lever { powered, .. } | Block::StoneButton { powered, .. } => powered,
         Block::Repeater(rep) => rep.powered,
         Block::RedstoneLamp { lit } | Block::RedstoneWallTorch { lit, .. } => lit,
         other => panic!("{pos:?}: bloque de prueba inesperado {other:?}"),
@@ -257,9 +257,13 @@ fn main() {
         let pos = BlockPos::new(number(), number(), number());
         let expected = number() != 0;
         match cmd {
-            "set" => {
+            "set" | "press" => {
                 let block = world.get_block(pos);
-                assert!(matches!(block, Block::Lever { .. }), "{path}: {pos:?}");
+                let valid = match cmd {
+                    "press" => matches!(block, Block::StoneButton { .. }) && expected,
+                    _ => matches!(block, Block::Lever { .. }),
+                };
+                assert!(valid, "{path}: {pos:?}");
                 if power(&world, pos) != expected {
                     if compiled {
                         rp.on_use_block(pos);

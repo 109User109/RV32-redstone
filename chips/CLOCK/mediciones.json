@@ -1,0 +1,172 @@
+{
+  "normal": {
+    "periodos_directo_y_compensado": {
+      "16": [
+        false,
+        false
+      ],
+      "18": [
+        false,
+        false
+      ],
+      "20": [
+        false,
+        false
+      ],
+      "22": [
+        false,
+        false
+      ],
+      "24": [
+        true,
+        true
+      ],
+      "26": [
+        true,
+        true
+      ],
+      "28": [
+        true,
+        true
+      ],
+      "30": [
+        true,
+        true
+      ],
+      "32": [
+        true,
+        true
+      ],
+      "40": [
+        true,
+        true
+      ],
+      "48": [
+        true,
+        true
+      ],
+      "64": [
+        true,
+        true
+      ],
+      "128": [
+        true,
+        true
+      ],
+      "256": [
+        true,
+        true
+      ],
+      "512": [
+        true,
+        true
+      ],
+      "768": [
+        true,
+        true
+      ],
+      "800": [
+        true,
+        true
+      ]
+    },
+    "relevos": 34,
+    "step": 20,
+    "run": 48,
+    "periodo": 768,
+    "alto": 384,
+    "retardo_directo": [
+      9,
+      21
+    ],
+    "retardo_compensado": [
+      21,
+      21
+    ]
+  },
+  "redpiler": {
+    "periodos_directo_y_compensado": {
+      "16": [
+        false,
+        false
+      ],
+      "18": [
+        false,
+        false
+      ],
+      "20": [
+        false,
+        false
+      ],
+      "22": [
+        false,
+        false
+      ],
+      "24": [
+        true,
+        true
+      ],
+      "26": [
+        true,
+        true
+      ],
+      "28": [
+        true,
+        true
+      ],
+      "30": [
+        true,
+        true
+      ],
+      "32": [
+        true,
+        true
+      ],
+      "40": [
+        true,
+        true
+      ],
+      "48": [
+        true,
+        true
+      ],
+      "64": [
+        true,
+        true
+      ],
+      "128": [
+        true,
+        true
+      ],
+      "256": [
+        true,
+        true
+      ],
+      "512": [
+        true,
+        true
+      ],
+      "768": [
+        true,
+        true
+      ],
+      "800": [
+        true,
+        true
+      ]
+    },
+    "relevos": 34,
+    "step": 20,
+    "run": 48,
+    "periodo": 768,
+    "alto": 384,
+    "retardo_directo": [
+      9,
+      21
+    ],
+    "retardo_compensado": [
+      21,
+      21
+    ]
+  }
+}
