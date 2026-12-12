@@ -1,8 +1,35 @@
-# 11 · EX, unidad de ejecución RV32I · revisión 2
+# 11 · EX, unidad de ejecución RV32I · revisión 3
 
 EX calcula dos palabras de 32 bits en paralelo. **Y** es el resultado de la operación, la dirección efectiva de un acceso a memoria o el enlace PC+4 de un salto. **NPC** es la dirección de la siguiente instrucción. Es una pieza combinacional de hormigón azul para Minecraft Java 1.20.4 y MCHPRS 0.5.2.
 
-## Revisión 2 · cableado bajo
+## Revisión 3 · 32 carriles paralelos
+
+Para ver las filas en la [placa con CLOCK](../CLOCK/ESTADO.md) entrá a `127.0.0.1:25565`, volá hasta **`/tp 4360 65 365`** y mirá al sur y abajo. El panel se encuentra en **`/tp 4392 21 107`**. El origen mundial de la placa es (4100,8,4) en la parcela (8,0).
+
+Para probar EX con PC manual, usá **`/tp 4892 10 143`** mirando al sur en la parcela (9,0). El origen es (4612,8,4) y la palanca PC[2] está en (4892,9,147). Con JAL +12, Y cambia de 0x44 a 0x48 y NPC de 0x4C a 0x50. El [montaje de STATE](../STATE/ESTADO.md) con reloj manual ocupa (10,0).
+
+![Planta y perfil de los soportes de EX en las revisiones 2 y 3](comparacion.png)
+
+Cada [carril](filas.py) tiene 12 bloques de ancho. El bit i empieza en X=72+12i. Cada carril reúne la selección de operandos, la suma, la lógica y el incremento de PC. Así se eliminan cuatro buses de 32 bits entre piezas. ADD usa la configuración de un piso del generador de 32 bits. Por debajo vuelven Y en celeste y NPC en cian. Los enlaces de PC también van en cian. El resto de los datos viaja en azul y las conexiones de control entre piezas en gris.
+
+Los cruces largos en dirección X se concentran hasta Z=333. Al sur quedan los carriles de datos y sus líneas de selección. Los pines de SHIFT se abren hacia ambos lados. Las entradas de inmediato se agrupan en columnas con tomas a distinta profundidad. El frente conserva los 200 pines y las dos reservas de DEC y STATE en toda la altura.
+
+| Con las mismas cargas | Revisión 2 | Revisión 3 |
+|---|---:|---:|
+| Caja X × Y × Z | 495 × 97 × 505 | 455 × 49 × 496 |
+| Huella X × Z | 249.975 | 225.680 |
+| Planos y redes entre piezas | 23 y 409 | 11 y 281 |
+| Bloques de interconexión | 345.991 | 193.414 |
+| Bloques de EX | 639.715 | 381.915 |
+| Bloques con RF, IMM y cargas | 766.824 | 509.024 |
+| Máximo desde RF estable hasta Y, en ticks | 529 | 382 |
+| Máximo desde RF estable hasta NPC, en ticks | 522 | 395 |
+
+El paso con aire es (456,50,497). La caja pierde un 54,4 % de volumen y la huella baja un 9,7 %. Los bloques de interconexión se cuentan por diferencia antes y después de `Wiring.connect`, incluidos los soportes, las bajadas y las subidas. Los enlaces locales están incluidos en el total de EX.
+
+Los [carriles aislados](probar_filas.py) pasaron 512 patrones por motor, con lecturas de Y, NPC y el segundo operando de CMP. Se comprobaron 803 casos directos y 36 con RF e IMM en MCHPRS normal y Redpiler. Los dos motores coincidieron en las [28 transiciones medidas](mediciones.json). Los máximos fueron SLTU y BLTU −4, iguales en subida y bajada del bit 31 de B. Se repitieron las pruebas de STATE y CLOCK y se leyó una copia de cada parcela guardada. Para integrar CTRL, partir de la placa con CLOCK y volver a medir las ramas de reloj y los tiempos de captura con la carga nueva.
+
+## Revisión 2 · referencia anterior
 
 En `127.0.0.1:25565` usá **`/tp 2332 10 143`** y mirá al sur (+Z). La parcela (4,0) tiene origen (2052,8,4), sin giro. PC[2] está en (2332,9,147). Y y NPC se leen en las alturas mundiales 17 y 25, con el peso creciendo hacia +X. La versión anterior sigue en (2,0) para comparar. La parcela (5,0) incorpora [STATE](../STATE/ESTADO.md).
 
@@ -48,7 +75,7 @@ Se construyó también una variante con un segundo ADD de 32 bits para PC+I. Amb
 
 El compartido ahorra **30.337 bloques** y reduce el peor tiempo del conjunto en **91 ticks** contando desde el primer cambio del registro, o en **85 ticks** contando desde que los 32 bits de RF están estables. El dedicado da el menor retardo hacia NPC. La pieza sigue ocupando casi una parcela en planta; los recorridos de los buses entre piezas pesan en el tiempo de ejecución. Parte del espacio frontal ya aloja a RF e IMM. La caja por sí sola no da la velocidad de la CPU.
 
-## Pines comunes a ambas revisiones
+## Pines comunes a las tres revisiones
 
 Origen local (0,0,0). Los conectores son repetidores activos en alto. Todos están en Z=144, cara norte. El bloque de empalme queda en Z=143. Los buses se enumeran del bit 0 al 31.
 
@@ -61,7 +88,7 @@ Origen local (0,0,0). Los conectores son repetidores activos en alto. Todos est�
 
 RF se gira 90° en planta. Su punto local (x,y,z) pasa a (160−z,y,8+x). IMM se traslada a (164,0,99). Sus 96 salidas de datos terminan a dos bloques de los pines de EX: **un repetidor por bit** completa el enlace. El tamaño del montaje integrado se conserva porque los dos vecinos entran en los huecos previstos.
 
-En la revisión 2 los tres buses del frente enlazan directamente con STATE. El banco integrado de STATE usa el hueco contiguo a la reserva para sus mandos. Se mantienen separados el ensayo de EX con PC manual y el de STATE con PC registrado.
+Desde la revisión 2 los tres buses del frente enlazan directamente con STATE. El banco integrado de STATE usa el hueco contiguo a la reserva para sus mandos. Se mantienen separados el ensayo de EX con PC manual y el de STATE con PC registrado.
 
 ## Validación original de la revisión 1
 
@@ -76,11 +103,14 @@ En la revisión 2 los tres buses del frente enlazan directamente con STATE. El b
 
 [Generador](generar.py) · [Pieza integrable](EX.schem) · [Ensayo directo](ensayo.schem) · [RF + IMM + EX](integracion.schem) · [Laboratorio jugable](laboratorio.schem) · [Traspaso y plan restante](../../ESTADO-PROYECTO.md)
 
-Desde la raíz del repositorio. El generador actual produce la compartida de revisión 2 y la dedicada original. La compartida de revisión 1 se conserva en el commit fc7a1d9.
+Desde la raíz del repositorio. El generador actual produce la compartida de revisión 3 y la dedicada original. La revisión 2 se conserva en el commit 82aea8c. La compartida de revisión 1 se conserva en el commit fc7a1d9.
 
 ```sh
 motor=$(chips/ROM256/compilar-motor.sh | tail -n 1)
 dest=$(mktemp -d)
+for modo in normal redpiler; do
+  python3 chips/EX/probar_filas.py "$motor" "$modo"
+done
 for variante in compartida dedicada; do
   python3 chips/EX/generar.py --variante "$variante" --destino "$dest/$variante"
   for modo in normal redpiler; do
@@ -90,7 +120,7 @@ for variante in compartida dedicada; do
 done
 ```
 
-Para reconstruir una copia independiente de la parcela de EX, ejecutar `"$motor" chips/EX/laboratorio.schem parcela "$dest/p4,0" 4 8 4 </dev/null`.
+Para reconstruir una copia independiente de la parcela de EX, ejecutar `"$motor" chips/EX/laboratorio.schem parcela "$dest/p9,0" 4 8 4 </dev/null`.
 
 ## Cruces de un bloque
 

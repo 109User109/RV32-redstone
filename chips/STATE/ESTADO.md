@@ -1,10 +1,10 @@
 # 12 · STATE, revisión 1
 
-El módulo naranja guarda PC, IR, TMP, NEXT y SD. Funciona en Minecraft Java 1.20.4 con MCHPRS 0.5.2. El [montaje](integracion.schem) incluye RF, IMM y EX revisión 2, con PC realimentado. Las fases se seleccionan a mano.
+El módulo naranja guarda PC, IR, TMP, NEXT y SD. Funciona en Minecraft Java 1.20.4 con MCHPRS 0.5.2. El [montaje](integracion.schem) incluye RF, IMM y EX revisión 3, con PC realimentado. Las fases se seleccionan a mano.
 
 ## Prueba en el mundo
 
-En `127.0.0.1:25565`, usá **`/tp 2846 21 106`** y mirá al sur (+Z). Los mandos están en Y=21, Z=110. De oeste a este son EXEC_EN (X=2838, amarillo), RESET (2842, rojo), RETIRE (2846, celeste) y CLK (2850, verde). Acercate al borde sur de la plataforma para ver las lámparas de TMP en Y=17 y NEXT en Y=25. El bit 0 de ambas está en X=2836, Z=122. Cada bit siguiente suma 4 en X.
+En `127.0.0.1:25565`, usá **`/tp 5406 21 106`** y mirá al sur (+Z). Los mandos están en Y=21, Z=110. De oeste a este son EXEC_EN (X=5398, amarillo), RESET (5402, rojo), RETIRE (5406, celeste) y CLK (5410, verde). Acercate al borde sur de la plataforma para ver las lámparas de TMP en Y=17 y NEXT en Y=25. El bit 0 de ambas está en X=5396, Z=122. Cada bit siguiente suma 4 en X.
 
 El panel arranca con PC=0 y JAL +12. Para dar un pulso, seleccioná el mando con CLK bajo, esperá un segundo, subí CLK un segundo, bajalo y apagá el mando. Después de RETIRE o RESET dejá pasar 10 segundos antes del siguiente EXEC_EN. Son esperas cómodas de demostración a 100 ticks de redstone por segundo.
 
@@ -35,7 +35,7 @@ Los repetidores de entrada miran al sur para recibir datos que viajan al norte. 
 
 NEXT alimenta el retorno a PC a través del bloque en Z=23. Para observarlo se usa una lámpara en lugar de ese bloque. Conservar el camino al repetidor en Z=22. Con RESET activo se bloquean las capturas de IR, TMP, NEXT y SD. PC recibe cero y queda habilitado para el siguiente flanco.
 
-STATE se coloca sin giro en (270,0,95) respecto de EX. El extremo de mandos llega a X=417 en el hueco al sur del incrementador. El laboratorio completo tiene origen mundial (2564,8,4) en la parcela (5,0). La derivación cian toma B en bloques excitados por RF y aísla las dos salidas con repetidores. El orden alternado permite llevar las 32 vías en un solo plano a Y=41 sin cruzarlas. Las 32 bajadas y los adaptadores suman 23.232 bloques netos. Y, NPC y PC encajan directamente. El conjunto mide **495 × 97 × 505**, con 803.686 bloques en el ensayo integrado y 805.811 en el laboratorio.
+STATE se coloca sin giro en (270,0,95) respecto de EX. El extremo de mandos llega a X=417 en el frente de EX. El laboratorio completo tiene origen mundial (5124,8,4) en la parcela (10,0). La derivación cian toma B en bloques excitados por RF y aísla las dos salidas con repetidores. El orden alternado permite llevar las 32 vías en un solo plano a Y=41 sin cruzarlas. Las 32 bajadas y los adaptadores suman 23.232 bloques netos. Y, NPC y PC encajan directamente. El conjunto mide **455 × 49 × 496**, con 545.886 bloques en el ensayo integrado y 548.011 en el laboratorio.
 
 ## Pruebas y reloj
 
@@ -67,7 +67,7 @@ for modo in normal redpiler; do
   python3 "$dir/probar_montaje.py" "$motor" "$modo"
   python3 "$dir/probar_panel.py" "$motor" "$modo"
 done
-"$motor" "$dir/laboratorio.schem" parcela "$otra/p5,0" 4 8 4 </dev/null
+"$motor" "$dir/laboratorio.schem" parcela "$otra/p10,0" 4 8 4 </dev/null
 ```
 
-El último comando produce una copia independiente con el circuito estabilizado. Para la siguiente ficha, [CLOCK](../../fichas/13-CLOCK.md), medir 20 pasos manuales y comparar en continuo una carga cercana con otra lejana. Usar las cinco llegadas de CLK de esta pieza como referencia.
+El último comando produce una copia independiente con el circuito estabilizado. El [montaje con CLOCK](../CLOCK/ESTADO.md) reúne ambas ramas del reloj y conserva las señales de control manuales.

@@ -515,5 +515,175 @@
         "desde_RF_estable": 503
       }
     }
+  },
+  "rev3_compartida": {
+    "A acarreo x0→x3": {
+      "Y": {
+        "desde_primer_cambio_RF": 183,
+        "desde_RF_estable": 177
+      }
+    },
+    "A acarreo x3→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 166,
+        "desde_RF_estable": 160
+      }
+    },
+    "A préstamo x0→x6": {
+      "Y": {
+        "desde_primer_cambio_RF": 186,
+        "desde_RF_estable": 186
+      }
+    },
+    "A préstamo x6→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 186,
+        "desde_RF_estable": 186
+      }
+    },
+    "A SLT x0→x4": {
+      "Y": {
+        "desde_primer_cambio_RF": 284,
+        "desde_RF_estable": 284
+      }
+    },
+    "A SLT x4→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 284,
+        "desde_RF_estable": 284
+      }
+    },
+    "A SRA31 x0→x4": {
+      "Y": {
+        "desde_primer_cambio_RF": 217,
+        "desde_RF_estable": 217
+      }
+    },
+    "A SRA31 x4→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 217,
+        "desde_RF_estable": 217
+      }
+    },
+    "A BEQ +2 x0→x6": {
+      "NPC": {
+        "desde_primer_cambio_RF": 332,
+        "desde_RF_estable": 332
+      }
+    },
+    "A BEQ +2 x6→x0": {
+      "NPC": {
+        "desde_primer_cambio_RF": 334,
+        "desde_RF_estable": 334
+      }
+    },
+    "A BLT -4 x5→x4": {
+      "NPC": {
+        "desde_primer_cambio_RF": 304,
+        "desde_RF_estable": 297
+      }
+    },
+    "A BLT -4 x4→x5": {
+      "NPC": {
+        "desde_primer_cambio_RF": 304,
+        "desde_RF_estable": 297
+      }
+    },
+    "A JALR x0→x1": {
+      "NPC": {
+        "desde_primer_cambio_RF": 139,
+        "desde_RF_estable": 137
+      }
+    },
+    "A JALR x1→x0": {
+      "NPC": {
+        "desde_primer_cambio_RF": 139,
+        "desde_RF_estable": 137
+      }
+    },
+    "A JALR +1 x0→x5": {
+      "NPC": {
+        "desde_primer_cambio_RF": 189,
+        "desde_RF_estable": 183
+      }
+    },
+    "A JALR +1 x5→x0": {
+      "NPC": {
+        "desde_primer_cambio_RF": 158,
+        "desde_RF_estable": 152
+      }
+    },
+    "B acarreo x0→x3": {
+      "Y": {
+        "desde_primer_cambio_RF": 192,
+        "desde_RF_estable": 186
+      }
+    },
+    "B acarreo x3→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 168,
+        "desde_RF_estable": 162
+      }
+    },
+    "B préstamo x0→x6": {
+      "Y": {
+        "desde_primer_cambio_RF": 197,
+        "desde_RF_estable": 197
+      }
+    },
+    "B préstamo x6→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 197,
+        "desde_RF_estable": 197
+      }
+    },
+    "B SLTU x0→x4": {
+      "Y": {
+        "desde_primer_cambio_RF": 382,
+        "desde_RF_estable": 382
+      }
+    },
+    "B SLTU x4→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 382,
+        "desde_RF_estable": 382
+      }
+    },
+    "B SRA x0→x7": {
+      "Y": {
+        "desde_primer_cambio_RF": 260,
+        "desde_RF_estable": 259
+      }
+    },
+    "B SRA x7→x0": {
+      "Y": {
+        "desde_primer_cambio_RF": 248,
+        "desde_RF_estable": 247
+      }
+    },
+    "B BEQ +2 x0→x6": {
+      "NPC": {
+        "desde_primer_cambio_RF": 384,
+        "desde_RF_estable": 384
+      }
+    },
+    "B BEQ +2 x6→x0": {
+      "NPC": {
+        "desde_primer_cambio_RF": 386,
+        "desde_RF_estable": 386
+      }
+    },
+    "B BLTU -4 x0→x4": {
+      "NPC": {
+        "desde_primer_cambio_RF": 395,
+        "desde_RF_estable": 395
+      }
+    },
+    "B BLTU -4 x4→x0": {
+      "NPC": {
+        "desde_primer_cambio_RF": 395,
+        "desde_RF_estable": 395
+      }
+    }
   }
 }

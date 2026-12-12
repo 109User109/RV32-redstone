@@ -3891,11 +3891,11 @@
   },
   "integracion": {
     "caja": [
-      495,
-      97,
-      505
+      455,
+      49,
+      496
     ],
-    "ocupados": 803686,
+    "ocupados": 545886,
     "pines": {
       "RD": [
         [
@@ -7379,11 +7379,11 @@
   },
   "laboratorio": {
     "caja": [
-      495,
-      97,
-      505
+      455,
+      49,
+      496
     ],
-    "ocupados": 805811,
+    "ocupados": 548011,
     "pines": {
       "RD": [
         [
@@ -10865,7 +10865,7 @@
     },
     "derivacion_B": 23232,
     "origen_mundial": [
-      2564,
+      5124,
       8,
       4
     ],

@@ -6,7 +6,7 @@ from montar import build
 from generar import HERE, LEVER
 from IMM.laboratorio import label_entities
 
-ORIGIN = (2564, 8, 4)
+ORIGIN = (5124, 8, 4)
 INITIAL = {"IR_IMM": 0x00C000EF, "IR_IN": 0x00C000EF, "OP_IMM": 5, "OP": 5}
 
 

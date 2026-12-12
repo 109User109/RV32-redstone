@@ -2,20 +2,22 @@
 
 import sys
 from collections import defaultdict
-from pathlib import Path
 from functools import lru_cache
+from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from ROM256.sponge import Mundo
 from REG.generar import wall
+from ROM256.sponge import Mundo
 
 COLOR = "blue_concrete"
 
 
 class Board(Mundo):
+    shade = COLOR
+
     def put(self, x, y, z, b):
-        super().put(x, y, z, COLOR if b == "stone" else b)
+        super().put(x, y, z, self.shade if b in ("stone", COLOR) else b)
 
     def shaft(self, x, h, z, top, output):
         assert top >= h and (top - h) % 4 == 0
@@ -73,7 +75,7 @@ class Wiring:
         else:
             self.sinks[signal].append(pt)
 
-    def connect(self, front=0, compact=True):
+    def connect(self, front=0, compact=True, back=None):
         # El trazado de la revisión 1 permite repetir la comparación original.
         pitch, margin, offsets = (4, 48, (3, 5)) if compact else (8, 16, (4,))
         sites = [p for bus in self.sinks.values() for p in bus] + list(
@@ -83,7 +85,7 @@ class Wiring:
             z + d
             for z in range(min(z for _, _, z in sites), max(z for _, _, z in sites), 8)
             for d in offsets
-            if z + d >= front
+            if z + d >= front and (back is None or z + d <= back)
         ]
         # Cada tramo pasa por encima de los bloques que cruza; las señales
         # cortas pueden quedarse por debajo de la cubierta más alta.
@@ -113,17 +115,27 @@ class Wiring:
         layers = 0
         lengths = []
 
-        # Primero los bornes altos, con menos opciones. Las vías Z de salida
+        # Primero las señales con más destinos. Las vías Z de salida
         # y entrada a planos contiguos comparten altura y tabla de ocupación.
         def priority(net):
             pts = [self.src[net], *self.sinks[net]]
             return (
-                -max(p[1] for p in pts) if compact else 0,
                 -len(pts),
                 -sum(max(p[i] for p in pts) - min(p[i] for p in pts) for i in (0, 2)),
                 net,
             )
 
+        before = len(self.m.blocks)
+        colors = {
+            "A": COLOR,
+            "B": COLOR,
+            "d": COLOR,
+            "shift": COLOR,
+            "I": COLOR,
+            "Y": "light_blue_concrete",
+            "PC": "cyan_concrete",
+            "NPC": "cyan_concrete",
+        }
         for name in sorted(self.sinks, key=priority):
             origin = self.src[name]
             ends = self.sinks[name]
@@ -133,7 +145,8 @@ class Wiring:
             xs = list(columns) + [origin[0]]
             xl, xr = min(xs), max(xs)
             zs = [p[2] for p in [origin, *ends]]
-            mid = (min(zs) + max(zs)) / 2
+            # Concentrar los cruces en el extremo norte de cada red.
+            mid = min(zs) + 16 if compact else (min(zs) + max(zs)) / 2
             choices = sorted(rows, key=lambda r: abs(r - mid))
             allowed = {}
             for row in choices:
@@ -183,9 +196,17 @@ class Wiring:
                 raise ValueError(("no hay capa de cableado", name))
             layers = max(layers, level + 1)
             y = plane
+            if compact:
+                self.m.shade = colors.get(name[0], "gray_concrete")
             self.route(origin, ends, columns, row, y, compact)
             lengths.append((name, level, row))
-        return {"planos": layers, "redes": len(lengths), "altura_inicial": base}
+        self.m.shade = COLOR
+        return {
+            "bloques": len(self.m.blocks) - before,
+            "planos": layers,
+            "redes": len(lengths),
+            "altura_inicial": base,
+        }
 
     def route(self, origin, ends, columns, row, y, compact):
         m = self.m
@@ -252,15 +273,16 @@ def cable(m, points):
         assert i - last <= 15, ("atenuación", points[i], last, i)
 
 
-def fan(w, ports, side):
+def fan(w, ports, side, west=False):
     """Abre por caras norte/sur los pines hacia columnas separadas de cuatro bloques."""
     if not ports:
         return
     m = w.m
     step = 1 if side == "south" else -1
-    xs = sorted({pt[0] for _, pt, _ in ports})
+    dx = -1 if west else 1
+    xs = sorted({dx * pt[0] for _, pt, _ in ports})
     dest = {}
-    last = -100
+    last = xs[0] - 4
     for x in xs:
         last = max(last + 4, (x + 3) // 4 * 4)
         dest[x] = last
@@ -277,21 +299,21 @@ def fan(w, ports, side):
     for x, entries in by_col.items():
         previous = None
         for name, pt, source in sorted(entries, key=lambda v: -v[1][1]):
-            _, h, z = pt
+            h = pt[1]
             path = [pt]
 
-            def extend(xx, yy):
+            def extend(xx, yy, path=path):
                 path.append((xx, yy, path[-1][2] + step))
 
-            for _ in range(3 + delay[x]):
+            for _ in range(3 + delay[dx * x]):
                 extend(x, h)
             xx = x
-            for i in range(dest[x] - x):
+            for i in range(dest[dx * x] - dx * x):
                 if i % 4 == 0:
                     extend(xx, h)
                     extend(xx, h)
                 extend(xx, h)
-                xx += 1
+                xx += dx
                 path.append((xx, h, path[-1][2]))
             height = (h + 3) // 4 * 4
             end = step * path[-1][2] + 9

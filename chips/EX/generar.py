@@ -4,14 +4,17 @@ import argparse
 import gzip
 import json
 import struct
-from pathlib import Path
 from collections import defaultdict
-from cableado import HERE, Board, fan, cable, COLOR
-from integracion import build
-from incremento import increment
+from pathlib import Path
+
+from cableado import COLOR, HERE, Board, cable, fan  # isort: split
+
 from distribucion import Pieces, stacked
-from logica import pla, decode_terms, word_terms
-from REG.generar import LEVER, LAMP
+from filas import bars
+from incremento import increment
+from integracion import build
+from logica import decode_terms, pla, word_terms
+from REG.generar import LAMP, LEVER
 from ROM256.sponge import DIR
 
 PORTS = {
@@ -99,13 +102,12 @@ def lateral(w, entries, side):
     fan(w, turns, "south")
 
 
-def arithmetic(parts, shared):
+def separate_adders(parts):
     variants = [
-        ("alu", 8, "sa" if shared else "A", "sb" if shared else "d", "sum"),
+        ("alu", 8, "A", "d", "sum"),
         ("inc", 84, "PC", None, "pc4"),
+        ("rel", 160, "PC", "I", "target"),
     ]
-    if not shared:
-        variants.append(("rel", 160, "PC", "I", "target"))
     for label, x, a, b, out in variants:
         w = parts.part(label)
         m = w.m
@@ -126,6 +128,13 @@ def arithmetic(parts, shared):
         fan(w, [(bus(out, i), pt, True) for i, pt in enumerate(p["Y"])], "south")
         if label == "alu":
             lateral(w, [(one("sub"), p["SUB"][0], False)], "west")
+
+
+def arithmetic(parts, shared):
+    if shared:
+        bars(parts.part("filas"), 72, 0)
+    else:
+        separate_adders(parts)
     w = parts.part("CMP")
     m = w.m
     p = install(m, "CMP", (244, 0, 402), True)
@@ -142,13 +151,15 @@ def arithmetic(parts, shared):
     w = parts.part("SHIFT")
     m = w.m
     p = install(m, "SHIFT", (381, 0, 375))
-    fan(
-        w,
+    pins = (
         [(bus("A", i), pt, False) for i, pt in enumerate(p["A"])]
         + [(bus("shift", i), pt, True) for i, pt in enumerate(p["Y"])]
-        + [(one("alt"), p["ARITH"][0], False)],
-        "north",
+        + [(one("alt"), p["ARITH"][0], False)]
     )
+    if shared:
+        fan(w, [entry for entry in pins if entry[1][0] < 456], "north", west=True)
+        pins = [entry for entry in pins if entry[1][0] >= 456]
+    fan(w, pins, "north")
     lateral(
         w,
         [(bus("d", i), pt, False) for i, pt in enumerate(p["N"])]
@@ -157,14 +168,10 @@ def arithmetic(parts, shared):
     )
 
 
-def planes(parts, shared):
-    terms = decode_terms(shared)
-    src = list(dict.fromkeys(k for cond, _ in terms for k in cond))
-    outs = list(dict.fromkeys(n for _, oo in terms for n in oo))
-    cs, ct, co = src, terms, outs
+def separate_banks(parts, co):
     # Cuatro columnas idénticas de ocho bits. Los controles se reparten con
     # una sola torre por señal y por columna, sin duplicar un cable cada bit.
-    templ = word_terms(0, shared) + word_terms(1, shared)
+    templ = word_terms(0, False) + word_terms(1, False)
     src = list(dict.fromkeys(k for cond, _ in templ for k in cond))
     outs = list(dict.fromkeys(n for _, oo in templ for n in oo))
     ctrl = set(src) & set(co)
@@ -175,7 +182,7 @@ def planes(parts, shared):
         south = []
         for floor in range(8):
             b = 8 * g + floor
-            pi, po = pla(m, src, word_terms(b, shared), outs, (ox, 8 * floor, oz))
+            pi, po = pla(m, src, word_terms(b, False), outs, (ox, 8 * floor, oz))
             for name, (x, h, z) in pi.items():
                 if name not in ctrl:
                     north.append((bus(name, b), (x, h, z), False))
@@ -196,6 +203,15 @@ def planes(parts, shared):
                 south.append((bus(name, b), pt, True))
         fan(w, north, "north")
         fan(w, south, "south")
+
+
+def planes(parts, shared):
+    terms = decode_terms(shared)
+    src = list(dict.fromkeys(k for cond, _ in terms for k in cond))
+    outs = list(dict.fromkeys(n for _, oo in terms for n in oo))
+    cs, ct, co = src, terms, outs
+    if not shared:
+        separate_banks(parts, co)
     # El control cabe en un hueco entre los bancos y el frente de datos.
     w = parts.part("control")
     m = w.m
@@ -204,7 +220,7 @@ def planes(parts, shared):
     fan(w, [(one(k), pt, True) for k, pt in do.items()], "south")
 
 
-def interface(w):
+def interface(w, shared=True):
     m = w.m
     p = {n: [] for n in PORTS}
     immediate = json.loads((HERE.parent / "IMM/pines.json").read_text())["pines"]["I"]
@@ -241,6 +257,17 @@ def interface(w):
             p[n].append(pt)
             m.rep(*pt, "north")
             inputpoints.append((bus(n, i), pt, False))
+    if shared:
+        # Pares de pines impares a paso 2. Cada uno gira un bloque hacia
+        # la misma columna, en filas distintas. El segundo pasa por debajo.
+        for i, (x, h, _) in enumerate(p["I"]):
+            col = (x + 1) // 4 * 4
+            end = 16 if x < col else 24
+            path = [(x, h + max(0, min(3, z - end + 10)), z) for z in range(end - 4)]
+            path.extend((col, 4, z) for z in range(end - 5, end + 1))
+            cable(m, path)
+            w.site(bus("I", i), path[-1], True)
+        inputpoints = [entry for entry in inputpoints if entry[0][0] != "I"]
     fan(w, inputpoints, "south")
     return p
 
@@ -248,23 +275,16 @@ def interface(w):
 def generate(folder, shared):
     folder.mkdir(parents=True, exist_ok=True)
     parts = Pieces()
-    p = interface(parts.part("interfaz"))
+    p = interface(parts.part("interfaz"), shared)
     arithmetic(parts, shared)
     planes(parts, shared)
     if shared:
-        # Mantener el frente de la revisión 1. Las tomas de SHIFT quedan
-        # fuera del solape con el control y el borde norte del sumador.
         places = {
             "interfaz": (24, 144, False),
-            "SHIFT": (660, -112, True),
-            "bits0": (148, 104, True),
-            "bits1": (-120, 216, False),
-            "bits2": (52, 128, False),
-            "bits3": (20, 176, False),
-            "alu": (204, 0, False, 28),
-            "CMP": (444, 40, True),
-            "control": (112, 64, False, 28),
-            "inc": (328, -360, False),
+            "SHIFT": (-200, -144, False),
+            "CMP": (-244, -152, False),
+            "control": (316, -24, False),
+            "filas": (0, 344, False),
         }
     else:
         places = stacked(parts, 125, 3)
@@ -272,7 +292,11 @@ def generate(folder, shared):
     m = w.m
     dx, dz, *_ = places["interfaz"]
     p = {n: [(x + dx, y, z + dz) for x, y, z in pts] for n, pts in p.items()}
-    wiring = w.connect(front=155 if shared else 0, compact=shared)
+    wiring = w.connect(
+        front=155 if shared else 0,
+        compact=shared,
+        back=places["filas"][1] - 11 if shared else None,
+    )
     box = m.save(folder / "EX.schem")
     test = Board()
     for (x, h, z), b in m.blocks.items():
@@ -292,7 +316,7 @@ def generate(folder, shared):
             controls[n].append(point)
     data = {
         "ancho": 32,
-        "revision": 2 if shared else 1,
+        "revision": 3 if shared else 1,
         "origen": [0, 0, 0],
         "caja": box,
         "ocupados": len(m.blocks),

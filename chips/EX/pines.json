@@ -1,22 +1,22 @@
 {
   "ancho": 32,
-  "revision": 2,
+  "revision": 3,
   "origen": [
     0,
     0,
     0
   ],
   "caja": [
-    495,
-    97,
-    505
+    455,
+    49,
+    496
   ],
-  "ocupados": 639715,
+  "ocupados": 381915,
   "variante": "compartida",
   "paso_con_aire": [
-    496,
-    98,
-    506
+    456,
+    50,
+    497
   ],
   "pines": {
     "A": [
@@ -1039,8 +1039,9 @@
     ]
   },
   "cableado": {
-    "planos": 23,
-    "redes": 409,
+    "bloques": 193414,
+    "planos": 11,
+    "redes": 281,
     "altura_inicial": 4
   },
   "colocacion": {
@@ -1050,50 +1051,23 @@
       false
     ],
     "SHIFT": [
-      660,
-      -112,
-      true
-    ],
-    "bits0": [
-      148,
-      104,
-      true
-    ],
-    "bits1": [
-      -120,
-      216,
+      -200,
+      -144,
       false
-    ],
-    "bits2": [
-      52,
-      128,
-      false
-    ],
-    "bits3": [
-      20,
-      176,
-      false
-    ],
-    "alu": [
-      204,
-      0,
-      false,
-      28
     ],
     "CMP": [
-      444,
-      40,
-      true
+      -244,
+      -152,
+      false
     ],
     "control": [
-      112,
-      64,
-      false,
-      28
+      316,
+      -24,
+      false
     ],
-    "inc": [
-      328,
-      -360,
+    "filas": [
+      0,
+      344,
       false
     ]
   },
@@ -1115,9 +1089,9 @@
       3
     ],
     "caja": [
-      495,
-      97,
-      508
+      455,
+      49,
+      499
     ],
     "pines": {
       "A": [
@@ -2461,7 +2435,7 @@
         147
       ]
     ],
-    "ocupados": 640179
+    "ocupados": 382379
   },
   "sentidos": {
     "A": "entrada",
@@ -2482,7 +2456,7 @@
         21,
         92
       ],
-      "altura_libre_desde_y0": 97
+      "altura_libre_desde_y0": 49
     },
     "STATE": {
       "xz_inclusivo": [
@@ -2491,16 +2465,16 @@
         64,
         143
       ],
-      "altura_libre_desde_y0": 97
+      "altura_libre_desde_y0": 49
     }
   },
   "integracion": {
     "caja": [
-      495,
-      97,
-      505
+      455,
+      49,
+      496
     ],
-    "ocupados": 766824,
+    "ocupados": 509024,
     "pines": {
       "RD": [
         [
@@ -4289,11 +4263,11 @@
   },
   "laboratorio": {
     "caja": [
-      495,
-      97,
-      505
+      455,
+      49,
+      496
     ],
-    "ocupados": 766980,
+    "ocupados": 509180,
     "pines": {
       "RD": [
         [
@@ -6080,7 +6054,7 @@
       ]
     },
     "origen_mundial": [
-      2052,
+      4612,
       8,
       4
     ],

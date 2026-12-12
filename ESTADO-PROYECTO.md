@@ -4,7 +4,9 @@
 
 La rama del proyecto es `main`. Todos los comandos de estos informes parten del directorio que contiene `AGENTS.md`. [Repositorio de 109User109](https://github.com/109User109/RV32-redstone)
 
-**Panel con reloj en `/tp 3368 21 107`**, mirando al este y abajo. En (6,0) hay un [CLOCK](chips/CLOCK/ESTADO.md) común a RF y STATE, con EX e IMM. STEP da un paso y RUN inicia una serie. Esperá ocho segundos entre pasos. El ensayo de JAL +12 mantiene EXEC_EN y RETIRE activos juntos para comprobar que PC recibe el NEXT anterior. La demostración rápida de dos contadores está en `/tp 3700 11 127`.
+**Panel con reloj en `/tp 4392 21 107`**, mirando al este y abajo. En (8,0) hay un [CLOCK](chips/CLOCK/ESTADO.md) común a RF y STATE, con EX e IMM. STEP da un paso y RUN inicia una serie. Esperá ocho segundos entre pasos. El ensayo de JAL +12 mantiene EXEC_EN y RETIRE activos juntos para comprobar que PC recibe el NEXT anterior. La demostración rápida de dos contadores está en `/tp 3700 11 127`.
+
+**EX revisión 3** tiene 32 carriles paralelos y conserva todos los pines. Para verlos, usá `/tp 4360 65 365` y mirá al sur y abajo. [Comparación en planta y perfil](chips/EX/comparacion.png)
 
 ## Qué abrir al retomar
 
@@ -17,7 +19,7 @@ La rama del proyecto es `main`. Todos los comandos de estos informes parten del 
 | Fichas | Entrega física | Integración ya ensayada |
 |---|---|---|
 | 01–05 | ROM256, REG, MUX, RAM64 y RF | Pareja de ROM con lecturas de 512 direcciones, registros en cascada, selección de palabras, banco RAM con cuatro habilitaciones de byte y RF con dos lecturas simultáneas y x0 fijo. |
-| 06–08 | ADD, CMP y SHIFT | Suma/resta, comparación con y sin signo, desplazamientos lógicos y aritméticos. EX usa los esquemas publicados, incluido el sumador compacto. |
+| 06–08 | ADD, CMP y SHIFT | Suma/resta, comparación con y sin signo, desplazamientos lógicos y aritméticos. EX usa CMP, SHIFT y la versión de un piso de ADD. |
 | 09–10 | DEC e IMM | Se probaron DEC con el banco de registros y DEC con el generador de inmediatos en montajes separados. |
 | 11 | EX, resultado Y y próxima dirección NPC | RF e IMM alimentan físicamente EX en la misma parcela. Se comprobaron los 64 bits de salida. En este montaje OP, F3, ALT, PC e IR tienen mandos de ensayo. |
 | 12 | STATE, cinco registros de 32 bits | Captura simultánea de Y, NPC y B. PC retorna a EX. Siete ciclos dirigidos, retención, RESET y barrido de los 32 bits de RF.B. |
@@ -29,7 +31,7 @@ Las parcelas contienen demostraciones que pueden jugarse por separado. Para ensa
 
 1. Diseñar FETCH, EXEC, COMMIT y HALT con CAUSE retenida. Verificar los errores de destino, decodificación, acceso, ECALL y EBREAK. RESET debe bloquear STORE y RF_WE. Comprobar una sola retirada por instrucción válida.
 2. Usar [integracion.schem](chips/CLOCK/integracion.schem) con todas las palancas apagadas. Las posiciones de los mandos y las dos cargas figuran en [pines.json](chips/CLOCK/pines.json). Reemplazar los mandos de habilitación por salidas físicas de CTRL y simular los permisos de acceso que dará MAP. Todavía hay entradas duplicadas de IR y OP. Conservar el hueco de DEC y preparar IR hacia DEC e IMM.
-3. Tomar CLK de la salida de CLOCK y medir la nueva derivación. Las ramas actuales alcanzan RF y STATE en 25 ticks. Los cinco detectores de STATE responden 21 ticks después de su pin. Mantener datos y habilitaciones estables al menos 24 ticks antes y 24 después en STATE. Con 768 ticks de período se midieron 185 de margen en SLTU desde la escritura de x31. Volver a medir el camino completo al incorporar el control.
+3. Tomar CLK de la salida de CLOCK y medir la nueva derivación. Las ramas actuales alcanzan RF y STATE en 25 ticks. Los cinco detectores de STATE responden 21 ticks después de su pin. Mantener datos y habilitaciones estables al menos 24 ticks antes y 24 después en STATE. Con 768 ticks de período se midieron 332 de margen en SLTU desde la escritura de x31. Volver a medir el camino completo al incorporar el control.
 4. Repetir las [pruebas de la placa](chips/CLOCK/probar_placa.py) con el secuenciador, sobre todo RESET durante una tienda y conservación del PC causante en HALT. La prueba previa activaba las fases con mandos separados.
 
 ## Qué sigue después
@@ -44,6 +46,6 @@ Las parcelas contienen demostraciones que pueden jugarse por separado. Para ensa
 
 ## Mundo y reproducción
 
-Minecraft Java **1.20.4**, MCHPRS **0.5.2**, servidor local **127.0.0.1:25565**. CLOCK ocupa (6,0) y sus contadores (7,0). EX revisión 2 ocupa (4,0) y STATE (5,0). El original sigue en (2,0) y los cruces de muestra en (3,0). Para volver a levantar el mundo después de reiniciar la máquina, ejecutar `chips/ROM256/servidor/iniciar.sh` desde la raíz. Revisar `git status` antes de operar sobre el mundo: los archivos de otras parcelas pueden contener cambios del jugador. Para repetir un pegado, elegir espacio libre.
+Minecraft Java **1.20.4**, MCHPRS **0.5.2**, servidor local **127.0.0.1:25565**. Con EX revisión 3, CLOCK ocupa (8,0), EX manual (9,0) y STATE manual (10,0). Los contadores siguen en (7,0). Los paneles de la revisión 2 se conservan en (4,0), (5,0) y (6,0). El original sigue en (2,0) y los cruces de muestra en (3,0). Para volver a levantar el mundo después de reiniciar la máquina, ejecutar `chips/ROM256/servidor/iniciar.sh` desde la raíz. Revisar `git status` antes de operar sobre el mundo: los archivos de otras parcelas pueden contener cambios del jugador. Para repetir un pegado, elegir espacio libre.
 
 El informe de EX contiene los comandos de generación y de prueba de las dos variantes. La regresión lógica general se ejecuta con `python3 pruebas/logica.py`. Los resultados de los esquemas físicos y los del simulador se registran por separado. [Informe de EX y acceso al panel](chips/EX/ESTADO.md)

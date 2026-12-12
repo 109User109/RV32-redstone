@@ -6,7 +6,7 @@ from EX.generar import macro
 from IMM.laboratorio import label_entities
 
 CLOCK_POS = (295, 12, 98)
-WORLD = (3076, 8, 4)
+WORLD = (4100, 8, 4)
 
 
 def board(chip, folder, meta):
