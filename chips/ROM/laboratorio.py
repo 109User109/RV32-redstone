@@ -5,7 +5,10 @@ import sys
 from copy import deepcopy
 from pathlib import Path
 
-from generar import HERE, LAMP, LEVER, wall  # isort: split
+if __package__:
+    from .generar import HERE, LAMP, LEVER, wall
+else:
+    from generar import HERE, LAMP, LEVER, wall  # isort: split
 
 from MAP.montar import Board, column  # isort: split
 

@@ -1,8 +1,8 @@
 # Computadora RISC-V de 32 bits para Minecraft
 
-**La ficha siguiente es 18 · RAM.** [Informe de traspaso, estado de los módulos y plan de ensamblado](ESTADO-PROYECTO.md)
+**La ficha siguiente es 19 · TILE.** [Informe de traspaso, estado de los módulos y plan de ensamblado](ESTADO-PROYECTO.md)
 
-**Probar el último montaje.** En Java 1.20.4 entrá a `127.0.0.1:25565` y usá `/tp 7250 44 8`. Mirá al sur y abajo. Con las palancas verdes apagadas, activá Cruce y esperá cuatro segundos. Las lámparas pasan de `89ABCDEF` a `FEDCBA98` al cruzar de banco. [ROM de 16 KiB y cambio de programa](chips/ROM/ESTADO.md) · [MAP y prueba de escritura en RAM](chips/MAP/ESTADO.md) · [LANE con RAM64](chips/LANE/ESTADO.md) · [CTRL con fases automáticas y diagnóstico](chips/CTRL/ESTADO.md) · [CLOCK con paso manual y marcha continua](chips/CLOCK/ESTADO.md) · [EX en 32 carriles paralelos](chips/EX/ESTADO.md) · [Antes y después](chips/EX/comparacion.png)
+**Probar el último montaje.** En Java 1.20.4 entrá a `127.0.0.1:25565` y usá `/tp 7768 44 8`. Mirá al sur y abajo. Activá la palanca amarilla Cruce y esperá a que se estabilicen las luces. Las 32 lámparas cambian de `AA55AA55` a `55AA55AA` al pasar de la palabra 63 a la 64. [RAM de 8 KiB y mediciones](chips/RAM/ESTADO.md) · [Plano de la placa](chips/RAM/plano.svg) · [ROM de 16 KiB y cambio de programa](chips/ROM/ESTADO.md) · [MAP y prueba de escritura en RAM](chips/MAP/ESTADO.md) · [LANE con RAM64](chips/LANE/ESTADO.md) · [CTRL con fases automáticas y diagnóstico](chips/CTRL/ESTADO.md) · [CLOCK con paso manual y marcha continua](chips/CLOCK/ESTADO.md) · [EX en 32 carriles paralelos](chips/EX/ESTADO.md) · [Antes y después](chips/EX/comparacion.png)
 
 **Cómo continuar.** Abrí el Manual de diseño para ver el plano completo. Para cada sesión siguiente alcanzan AGENTS.md, la ficha correspondiente y el estado del chip anterior. Las fichas son briefs de ingeniería: especifican entradas, salidas, comportamiento, ensayos y conexión. Codex elige cómo construir las estructuras y puede rediseñarlas mientras respete el contrato. El tamaño de palabra es siempre de 32 bits en la CPU, la ROM de instrucciones y el bus principal.
 

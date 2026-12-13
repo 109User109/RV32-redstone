@@ -1,8 +1,10 @@
 # Traspaso del proyecto RV32 de redstone · 13 de diciembre de 2026
 
-**El proyecto continúa en la ficha 18, RAM.** Las fichas 01 a 17 tienen generador, esquema integrable, pines y resultados en `chips/<ID>/`. Quedan **5 fichas de módulos (18 a 22)**, además del cableado de la placa y de sus pruebas completas. La placa de memoria con su propio CTRL ya tiene 16 KiB de ROM y un banco RAM64 de 256 bytes. Para ejecutar programas autónomos queda unir esta placa con STATE, DEC, EX y el retorno de escritura a RF. La regresión de referencia pasó 231 vectores de instrucción, además de arranque, píxeles, reset y límite de ROM.
+**El proyecto continúa en la ficha 19, TILE.** Están terminadas las fichas 01 a 18. Quedan cuatro módulos, el ensamblado de la CPU y las pruebas completas. La placa de memoria ya contiene los 16 KiB de ROM y los 8 KiB de RAM del perfil juegos. Todavía hay que conectar esta placa a la de ejecución y unificar los controladores. La regresión lógica pasó 231 vectores de instrucción, además de arranque, píxeles, reset y límite de ROM.
 
 La rama del proyecto es `main`. Todos los comandos de estos informes parten del directorio que contiene `AGENTS.md`. [Repositorio de 109User109](https://github.com/109User109/RV32-redstone)
+
+**Panel de RAM en `/tp 7768 44 8`**, mirando al sur y abajo. Al cambiar la palanca amarilla Cruce se invierten las 32 lámparas. Apagada muestra `AA55AA55` de la palabra 63. Encendida muestra `55AA55AA` de la palabra 64, después de una escritura de un byte. Esperá a que la lectura termine de cambiar. [Pruebas y mediciones](chips/RAM/ESTADO.md) · [Plano de la memoria](chips/RAM/plano.svg)
 
 **Panel de ROM en `/tp 7250 44 8`**, mirando al sur y abajo. Con las tres palancas verdes apagadas, activá Cruce. La lectura pasa de 0x89ABCDEF a 0xFEDCBA98. Las otras palancas suman 2, 4 y 8 KiB para recorrer los 16 bancos. [Pruebas, cambio de binario y coordenadas](chips/ROM/ESTADO.md)
 
@@ -17,7 +19,7 @@ La rama del proyecto es `main`. Todos los comandos de estos informes parten del 
 ## Qué abrir al retomar
 
 1. [AGENTS.md](AGENTS.md) define las entregas por módulo. [Contrato de la placa](placa/CONTRATO.md) fija la ISA RV32I, las fases, las señales activas y el mapa de direcciones.
-2. [Ficha de RAM](fichas/18-RAM.md), [RAM64](chips/RAM64/ESTADO.md), [LANE](chips/LANE/ESTADO.md), [MAP](chips/MAP/ESTADO.md) y [ROM](chips/ROM/ESTADO.md) contienen los requisitos inmediatos y los tiempos ya medidos.
+2. [Ficha de TILE](fichas/19-TILE.md), [organización de VIDEO](fichas/20-VIDEO.md), [REG](chips/REG/ESTADO.md), [RAM64](chips/RAM64/ESTADO.md) y [placa de memoria](chips/RAM/ESTADO.md) describen el panel, las celdas disponibles y la conexión futura.
 3. [CONEXIONES.csv](placa/CONEXIONES.csv) indica de dónde sale cada señal. Las coordenadas se toman de los `pines.json` de la revisión elegida. Cada índice es el número del bit, empezando en cero. [MONTAJE.md](placa/MONTAJE.md) define el orden de integración y de pruebas.
 
 ## Qué funciona hoy
@@ -34,27 +36,27 @@ La rama del proyecto es `main`. Todos los comandos de estos informes parten del 
 | 15 | LANE, adaptación de cargas y escrituras | 68 enlaces rectos a RAM64. Por motor se probaron 480 casos directos, 198 escrituras, seis inhibiciones y 498 lecturas. El recorrido A → LD tardó hasta 123 ticks. |
 | 16 | MAP, direcciones y permisos | Dos perfiles y dos distribuciones, 725 casos por combinación y motor. Con CTRL, ROM256, RAM64 y LANE se probaron 532 estados y 69 flancos por motor. |
 | 17 | ROM con bancos de 1 KiB | Cartuchos de 2 y 16 KiB con MAP, CTRL, LANE y RAM64. Todas las palabras en Redpiler, las 15 fronteras de la ROM grande en ambos motores. Máximo de 349 ticks de CLK a LD en las transiciones medidas. |
+| 18 | RAM de 32 bancos de 256 B | 2.048 palabras de 32 bits. El conjunto con CTRL, LANE, MAP y ROM de 16 KiB mide 507 × 329 × 508. Las pruebas incluyen escritura parcial, última palabra, fallo fuera de rango y recuperación por RESET. |
 
 Las parcelas contienen demostraciones que pueden jugarse por separado. Para ensamblar, partir de la pieza sin mandos del módulo y aplicar origen y rotación de cada instancia. En el banco de EX ya están colocados RF e IMM. Sus 96 enlaces bit a bit pueden reutilizarse. Las lámparas y palancas de `ensayo.schem`, `integracion.schem` y `laboratorio.schem` son cargas de prueba.
 
-## Próxima sesión · RAM
+## Próxima sesión · TILE
 
-1. Abrir [18 · RAM](fichas/18-RAM.md). Armar primero dos copias de RAM64. Compartir AW[5:0], WD y BE. Seleccionar el banco con AW[6] y aislar los retornos. Habilitar la escritura únicamente en el banco elegido con CTRL.STORE y MAP.RAM_SEL.
-2. Comprobar 0x100FC y 0x10100 con dos patrones distintos. Aplicar una máscara parcial en la segunda palabra y releer ambas. Medir la distribución de CLK, los cruces entre pisos y los tiempos de lectura hasta LD con ambos motores. Comparar dos disposiciones antes de decidir la cantidad de bancos.
-3. En el [montaje de memoria](chips/MAP/montar.py), parametrizar la cantidad de bancos de RAM en MAP y extender las derivaciones de dirección. Por ahora la placa con ROM de 16 KiB ocupa 393 × 130 × 508 y usa un solo banco de RAM. La [placa de 2 KiB](chips/ROM/integracion.schem) mide 393 × 89 × 377. Medir la capacidad real dentro de una parcela antes de ajustar la pila y el script de enlace.
-4. Para el ensamblado final, la [placa de ejecución](chips/CTRL/integracion.schem) y la [placa de memoria](chips/ROM/juegos/integracion.schem) tienen controladores de ensayo separados. Unificar CTRL y CLK. Las ramas de ejecución tardan 25 ticks desde CLK y las de memoria 35. Volver a equilibrarlas y medir con el período de 768 ticks y los 24 ticks de estabilidad de STATE a cada lado del flanco. Faltan conectar PC, TMP, SD, OP, F3, ROM.Q a STATE.IR_IN y la escritura a RF.
+1. Abrir [19 · TILE](fichas/19-TILE.md) y [20 · VIDEO](fichas/20-VIDEO.md). Diseñar el panel de 16 × 8 con 128 lámparas, almacenamiento local, lectura de fila y BE por byte. El bit 0 queda a la izquierda desde el frente visible.
+2. Comparar dos maneras de llevar el estado al frente. Medir dos paneles vecinos con su reloj, máscaras y retorno de 32 bits. Probar esquinas, alternancia 5555/AAAA, cambio de un solo píxel, escritura parcial y lectura. Registrar separación entre píxeles y paneles, profundidad y tiempo hasta que se apague la última lámpara.
+3. Reservar el espacio para la pantalla de 64 × 32. Los orígenes y pines de la [placa de memoria](chips/RAM/pines.json) son locales. MAP.VID_Q sigue con palancas. En VIDEO harán falta MAP.ADDR[7:2], LANE.WD y BE, CLK y la habilitación de escritura. La memoria principal ya ocupa casi todo el ancho en X y Z, así que hay que planificar el espacio para la pantalla y los mandos antes de cablearlos.
+4. Para el ensamblado final, la [placa de ejecución](chips/CTRL/integracion.schem) y la [placa de memoria](chips/RAM/integracion.schem) tienen controladores de ensayo separados. Unificar CTRL y CLK. Las ramas de ejecución tardan 25 ticks desde CLK y las de memoria 35 hasta los pines. Volver a equilibrarlas y medir con el período de 768 ticks y los 24 ticks de estabilidad de STATE a cada lado del flanco. Faltan conectar PC, TMP, SD, OP, F3, ROM.Q a STATE.IR_IN y la escritura a RF.
 
 ## Qué sigue después
 
 | Orden del plan | Trabajo y prueba de cierre |
 |---|---|
-| 18 RAM | Selección entre bancos, cruces de último a primer dato, escrituras por byte y retorno de cargas hasta RF. |
 | 19 TILE, 20 VIDEO, 21 PAD, 22 DEBUG | Probar dos paneles juntos, luego el framebuffer de 64 × 32. Conectar las ocho entradas y los mandos de paso, marcha y diagnóstico. |
 | Ensamblado y regresión | Cerrar primero RF → EX → STATE → RF. Con reloj, control y ROM, ejecutar `pruebas/diagnostico.bin`: x1=42, PC=4, parada en EBREAK con CAUSE=3. Incorporar RAM y periféricos, comprobar límites entre paneles, ejecutar `software/cursor.bin` y por último la gráfica en C con el perfil de memoria correspondiente. |
 | Medición final | Documentar posiciones, cruces y distancias de la placa. Comprobar con el motor normal y Redpiler, medir el recorrido más lento, el período estable, instrucciones retiradas por segundo y tiempo de un cuadro. |
 
 ## Mundo y reproducción
 
-Minecraft Java **1.20.4**, MCHPRS **0.5.2**, servidor local **127.0.0.1:25565**. La ROM de 16 KiB con MAP ocupa (14,0), el primer montaje de MAP con CTRL ocupa (13,0), LANE con RAM64 ocupa (12,0) y el controlador automático ocupa (11,0). Con EX revisión 3, CLOCK ocupa (8,0), EX manual (9,0) y STATE manual (10,0). Los contadores siguen en (7,0). Los paneles de la revisión 2 se conservan en (4,0), (5,0) y (6,0). El original sigue en (2,0) y los cruces de muestra en (3,0). Para volver a levantar el mundo después de reiniciar la máquina, ejecutar `chips/ROM256/servidor/iniciar.sh` desde la raíz. Revisar `git status` antes de operar sobre el mundo: los archivos de otras parcelas pueden contener cambios del jugador. Para repetir un pegado, elegir espacio libre.
+Minecraft Java **1.20.4**, MCHPRS **0.5.2**, servidor local **127.0.0.1:25565**. La placa de 16 KiB de ROM y 8 KiB de RAM ocupa (15,0), el panel de ROM ocupa (14,0), el primer montaje de MAP con CTRL ocupa (13,0), LANE con RAM64 ocupa (12,0) y el controlador automático ocupa (11,0). Con EX revisión 3, CLOCK ocupa (8,0), EX manual (9,0) y STATE manual (10,0). Los contadores siguen en (7,0). Los paneles de la revisión 2 se conservan en (4,0), (5,0) y (6,0). El original sigue en (2,0) y los cruces de muestra en (3,0). Para volver a levantar el mundo después de reiniciar la máquina, ejecutar `chips/ROM256/servidor/iniciar.sh` desde la raíz. Revisar `git status` antes de operar sobre el mundo: los archivos de otras parcelas pueden contener cambios del jugador. Para repetir un pegado, elegir espacio libre.
 
 El informe de EX contiene los comandos de generación y de prueba de las dos variantes. La regresión lógica general se ejecuta con `python3 pruebas/logica.py`. Los resultados de los esquemas físicos y los del simulador se registran por separado. [Informe de EX y acceso al panel](chips/EX/ESTADO.md)

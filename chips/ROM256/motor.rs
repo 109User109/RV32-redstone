@@ -1,15 +1,55 @@
 // Banco de bloques para el motor y Redpiler de MCHPRS 0.5.2.
+use mchprs_blocks::block_entities::BlockEntity;
 use mchprs_blocks::{BlockPos, blocks::Block};
 use mchprs_redpiler::{Compiler, CompilerOptions};
 use mchprs_schematic::{load_schematic, paste_clipboard};
-use mchprs_world::{World, testing::TestWorld};
+use mchprs_world::{TickPriority, World, storage::Chunk, testing::TestWorld};
+use std::collections::HashMap;
 use std::{
     env,
     io::{self, BufRead},
     path::Path,
 };
 
-fn power(world: &TestWorld, pos: BlockPos) -> bool {
+// TestWorld busca cada evento en todo el vector. Con millones de bloques,
+// mantener la multiplicidad por posición sin cambiar la prioridad ni el orden.
+struct BenchWorld {
+    inner: TestWorld,
+    pending: HashMap<BlockPos, usize>,
+}
+
+impl World for BenchWorld {
+    fn get_block_raw(&self, pos: BlockPos) -> u32 {
+        self.inner.get_block_raw(pos)
+    }
+    fn set_block_raw(&mut self, pos: BlockPos, id: u32) -> bool {
+        self.inner.set_block_raw(pos, id)
+    }
+    fn delete_block_entity(&mut self, pos: BlockPos) {
+        self.inner.delete_block_entity(pos)
+    }
+    fn get_block_entity(&self, pos: BlockPos) -> Option<&BlockEntity> {
+        self.inner.get_block_entity(pos)
+    }
+    fn set_block_entity(&mut self, pos: BlockPos, entity: BlockEntity) {
+        self.inner.set_block_entity(pos, entity)
+    }
+    fn get_chunk(&self, x: i32, z: i32) -> Option<&Chunk> {
+        self.inner.get_chunk(x, z)
+    }
+    fn get_chunk_mut(&mut self, x: i32, z: i32) -> Option<&mut Chunk> {
+        self.inner.get_chunk_mut(x, z)
+    }
+    fn schedule_tick(&mut self, pos: BlockPos, delay: u32, priority: TickPriority) {
+        *self.pending.entry(pos).or_default() += 1;
+        self.inner.schedule_tick(pos, delay, priority);
+    }
+    fn pending_tick_at(&mut self, pos: BlockPos) -> bool {
+        self.pending.contains_key(&pos)
+    }
+}
+
+fn power(world: &BenchWorld, pos: BlockPos) -> bool {
     match world.get_block(pos) {
         Block::Lever { powered, .. } | Block::StoneButton { powered, .. } => powered,
         Block::Repeater(rep) => rep.powered,
@@ -18,20 +58,27 @@ fn power(world: &TestWorld, pos: BlockPos) -> bool {
     }
 }
 
-fn tick(world: &mut TestWorld) {
-    for entry in &mut world.to_be_ticked {
+fn tick(world: &mut BenchWorld) {
+    let queue = &mut world.inner.to_be_ticked;
+    for entry in queue.iter_mut() {
         entry.ticks_left = entry.ticks_left.saturating_sub(1);
     }
-    world
-        .to_be_ticked
-        .sort_by_key(|e| (e.ticks_left, e.tick_priority));
-    while world
-        .to_be_ticked
-        .first()
-        .is_some_and(|entry| entry.ticks_left == 0)
-    {
-        let pos = world.to_be_ticked.remove(0).pos;
-        mchprs_redstone::tick(world.get_block(pos), world, pos);
+    queue.sort_by_key(|e| (e.ticks_left, e.tick_priority));
+    loop {
+        let queue = &mut world.inner.to_be_ticked;
+        let end = queue.iter().take_while(|e| e.ticks_left == 0).count();
+        if end == 0 {
+            break;
+        }
+        for entry in queue.drain(..end).collect::<Vec<_>>() {
+            let pos = entry.pos;
+            let n = world.pending.get_mut(&pos).unwrap();
+            *n -= 1;
+            if *n == 0 {
+                world.pending.remove(&pos);
+            }
+            mchprs_redstone::tick(world.get_block(pos), world, pos);
+        }
     }
 }
 
@@ -147,12 +194,36 @@ fn main() {
     let mut args = env::args().skip(1);
     let path = args.next().expect("ruta .schem");
     let mode = args.next().unwrap();
+    if mode == "lectura" {
+        use mchprs_save_data::plot_data::PlotData;
+        let data = PlotData::load_from_file(&path).expect("abrir parcela");
+        assert!(data.pending_ticks.is_empty());
+        assert_eq!(data.chunk_data.len(), 1024);
+        let mut inner = TestWorld::new(32, 24, 32);
+        inner.chunks = data
+            .chunk_data
+            .into_iter()
+            .enumerate()
+            .map(|(i, c)| c.load((i / 32) as i32, (i % 32) as i32))
+            .collect();
+        let mut world = BenchWorld {
+            inner,
+            pending: HashMap::new(),
+        };
+        let mut coordinate = || args.next().unwrap().parse().unwrap();
+        let offset = BlockPos::new(coordinate(), coordinate(), coordinate());
+        commands(&mut world, &mut Compiler::default(), false, &path, offset);
+        return;
+    }
     let single = mode == "solo";
     let compiled = single || mode == "redpiler";
     let cb = load_schematic(Path::new(&path)).expect("leer Sponge");
     let [x, y, z] = [cb.size_x, cb.size_y, cb.size_z].map(|n| n as i32);
     let x = x + i32::from(single);
-    let mut world = TestWorld::new((x + 15) / 16, (y + 15) / 16, (z + 15) / 16);
+    let mut world = BenchWorld {
+        inner: TestWorld::new((x + 15) / 16, (y + 15) / 16, (z + 15) / 16),
+        pending: HashMap::new(),
+    };
     let origin = BlockPos::zero();
     let end = BlockPos::new(x - 1, y - 1, z - 1);
     paste_clipboard(
@@ -206,7 +277,13 @@ fn main() {
         if mode == "precarga" {
             after = Some((offset, destination));
         } else {
-            snapshot(&world, [x, y, z], offset, &destination, mode != "parcela");
+            snapshot(
+                &world.inner,
+                [x, y, z],
+                offset,
+                &destination,
+                mode != "parcela",
+            );
         }
     }
     if compiled {
@@ -214,28 +291,41 @@ fn main() {
             &world,
             (origin, end),
             CompilerOptions::default(),
-            world.to_be_ticked.clone(),
+            world.inner.to_be_ticked.clone(),
             Default::default(),
         );
     }
+    commands(&mut world, &mut rp, compiled, &path, BlockPos::zero());
+    if let Some((offset, destination)) = after {
+        snapshot(&world.inner, [x, y, z], offset, &destination, false);
+    }
+}
+
+fn commands(
+    world: &mut BenchWorld,
+    rp: &mut Compiler,
+    compiled: bool,
+    path: &str,
+    offset: BlockPos,
+) {
     for (index, line) in io::stdin().lock().lines().enumerate() {
         let line = line.unwrap();
         let mut words = line.split_ascii_whitespace();
         let cmd = words.next().expect("comando de prueba");
         let mut number = || words.next().unwrap().parse::<i32>().unwrap();
         if cmd == "trace" {
-            let base = BlockPos::new(number(), number(), number());
+            let base = offset + BlockPos::new(number(), number(), number());
             let ticks = number();
             for _ in 0..ticks {
                 if compiled {
                     rp.tick();
-                    rp.flush(&mut world);
+                    rp.flush(world);
                 } else {
-                    tick(&mut world);
+                    tick(world);
                 }
                 let mut value = 0u32;
                 for bit in 0..32 {
-                    if power(&world, BlockPos::new(base.x, base.y, base.z + 2 * bit)) {
+                    if power(world, BlockPos::new(base.x, base.y, base.z + 2 * bit)) {
                         value |= 1 << bit;
                     }
                 }
@@ -247,15 +337,15 @@ fn main() {
             let ticks = number();
             if compiled {
                 rp.tickn(ticks as u64);
-                rp.flush(&mut world);
+                rp.flush(world);
             } else {
                 for _ in 0..ticks {
-                    tick(&mut world);
+                    tick(world);
                 }
             }
             continue;
         }
-        let pos = BlockPos::new(number(), number(), number());
+        let pos = offset + BlockPos::new(number(), number(), number());
         let expected = number() != 0;
         match cmd {
             "set" | "press" => {
@@ -265,26 +355,23 @@ fn main() {
                     _ => matches!(block, Block::Lever { .. }),
                 };
                 assert!(valid, "{path}: {pos:?}");
-                if power(&world, pos) != expected {
+                if power(world, pos) != expected {
                     if compiled {
                         rp.on_use_block(pos);
-                        rp.flush(&mut world);
+                        rp.flush(world);
                     } else {
-                        mchprs_redstone::on_use(block, &mut world, pos);
+                        mchprs_redstone::on_use(block, world, pos);
                     }
                 }
             }
             "check" => assert_eq!(
-                power(&world, pos),
+                power(world, pos),
                 expected,
                 "{path}, {pos:?}, línea {}",
                 index + 1
             ),
-            "read" => println!("{}", u8::from(power(&world, pos))),
+            "read" => println!("{}", u8::from(power(world, pos))),
             _ => panic!("comando desconocido: {cmd}"),
         }
-    }
-    if let Some((offset, destination)) = after {
-        snapshot(&world, [x, y, z], offset, &destination, false);
     }
 }

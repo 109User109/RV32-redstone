@@ -28,11 +28,14 @@ def translate(pt):
     return x + DX, y, z + DZ
 
 
-def place(m, name, origins, cartridge, count):
+def place(m, name, origins, cartridge, count, memory):
     if name == "ROM":
         cells, pins = macro(str(cartridge.resolve()), "ROM")
+    elif name == "RAM":
+        # Insertar la matriz después de trasladar el cableado para evitar otra copia.
+        cells, pins = {}, memory["pines"]
     elif name == "MAP" and cartridge:
-        body, pins, _ = design(count, 1, 2)
+        body, pins, _ = design(count, memory["bancos"] if memory else 1, 2)
         cells = body.blocks
     else:
         cells, pins = macro(name)
@@ -105,8 +108,8 @@ def bridge(m, x, h, z, taps, south):
         m.wire(target, h - 4, z + 1)
 
 
-def data(m, banks, rom):
-    a, ram, lane = [banks[k] for k in ("MAP", "RAM64", "LANE")]
+def data(m, banks, rom, storage):
+    a, ram, lane = [banks[k] for k in ("MAP", storage, "LANE")]
     m.shade = "cyan_concrete"
     for name in ("WD", "BE"):
         for (x, y, z), (u, v, w) in zip(lane[name], ram[name], strict=True):
@@ -123,8 +126,12 @@ def data(m, banks, rom):
         m.rep(x, y, z - 1, "north")
 
 
-def address(m, banks, p, aw):
-    a, c, l, r = [banks[k] for k in ("MAP", "CTRL", "LANE", "RAM64")]
+def address(m, banks, p, aw, ram_aw):
+    a, c, l = [banks[k] for k in ("MAP", "CTRL", "LANE")]
+    if len(ram_aw) > len(aw):
+        raise ValueError(
+            "El distribuidor requiere al menos tantos bits de ROM como de RAM"
+        )
     m.shade = "lime_concrete"
     for i, (x, y, _) in enumerate(a["OP"] + a["F3"] + a["ADDR"][: 2 + len(aw)]):
         z = -10 - 2 * i
@@ -146,6 +153,8 @@ def address(m, banks, p, aw):
             taps = [aw[i - 9][0]]
             if i < 15:
                 taps.append(152 - 4 * (i - 9))
+            elif i - 9 < len(ram_aw):
+                taps.append(156 + 2 * (i - 15))
         bridge(m, x, 18, z, taps, False)
         tx = taps[0]
         if i < 4:
@@ -166,7 +175,7 @@ def address(m, banks, p, aw):
             column(m, tx, 5, 181, 182)
         if len(taps) > 1:
             tx = taps[1]
-            stop = r["A"][i - 9][2]
+            stop = ram_aw[i - 9][2]
             column(m, tx, 14, z + 2, stop - 10)
             m.shaft(tx, 14, stop - 9, 26, True)
             m.rep(tx, 26, stop - 8, "south")
@@ -254,8 +263,17 @@ def clock(m, p):
     m.rep(167, 28, 102, "east")
 
 
-def build(cartridge=None):
+def build(cartridge=None, ram=None):
     origins = ORIGINS.copy()
+    storage, addr = "RAM64", "A"
+    memory = None
+    if ram:
+        if not cartridge:
+            raise ValueError("El montaje de RAM ampliada usa un cartucho ROM")
+        memory = json.loads((ram / "pines.json").read_text())
+        storage, addr = "RAM", "AW"
+        del origins["RAM64"]
+        origins[storage] = (168, 0, -DZ)
     if cartridge:
         count = json.loads((cartridge / "pines.json").read_text())["bancos"]
         program, port = "ROM", "AW"
@@ -270,13 +288,15 @@ def build(cartridge=None):
                 "El montaje requiere MAP de paso 2 con un banco de cada tipo"
             )
     m = Board()
-    banks = {name: place(m, name, origins, cartridge, count) for name in origins}
+    banks = {
+        name: place(m, name, origins, cartridge, count, memory) for name in origins
+    }
     rom = banks[program]
     base = len(m.blocks)
     p = {"OP": [], "F3": []}
-    data(m, banks, rom)
+    data(m, banks, rom, storage)
     links = len(m.blocks) - base
-    address(m, banks, p, rom[port])
+    address(m, banks, p, rom[port], banks[storage][addr])
     flags(m, banks)
     write_enable(m)
     clock(m, p)
@@ -288,7 +308,7 @@ def build(cartridge=None):
         ),
         ("LANE", ["WD", "BE", "LD"]),
         ("CTRL", ["PH", "CAUSE", "HALT", "RETIRE", "STORE", "RF_WE"]),
-        ("RAM64", ["WE", "Q"]),
+        (storage, ["WE", "Q"]),
         (program, ["Q"]),
     ]:
         for name in names:
@@ -297,12 +317,12 @@ def build(cartridge=None):
         ("CTRL", ("FETCH_OK", "ALIGN_ERR", "MAP_ERR", "OP")),
         (program, (port,)),
         ("LANE", ("OFF", "F3")),
-        ("RAM64", ("A",)),
+        (storage, (addr,)),
         ("MAP", ("PH", "OP", "F3")),
     ]:
         for n in names:
             probes[chip + "_" + n] = banks[chip][n]
-    for chip in ("CTRL", "RAM64"):
+    for chip in ("CTRL", storage):
         probes["CLK_" + chip] = banks[chip]["CLK"]
     for chip, name, d in [
         ("MAP", "PC", "north"),
@@ -334,6 +354,13 @@ def build(cartridge=None):
         pos = translate(pt)
         assert min(pos) >= 0
         out.put(*pos, b)
+
+    if ram:
+        x, y, z = translate(origins[storage])
+        cells, _ = macro(str(ram.resolve()), "RAM")
+        base += len(cells)
+        for (u, v, w), block in cells.items():
+            out.put(x + u, y + v, z + w, block)
 
     def bus(d):
         return {n: list(map(translate, v)) for n, v in d.items()}

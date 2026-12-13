@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 738" width="1220" height="738" font-family="DejaVu Sans, sans-serif" fill="#edf4f8">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M0 32V0H32" fill="none" stroke="#2a3c50" stroke-width="1"/>
+    </pattern>
+    <pattern id="bus" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="4" fill="#103b47"/>
+      <path d="M1 0V4" stroke="#56e4ce" stroke-width="1.4"/>
+    </pattern>
+    <pattern id="rows" width="16" height="8" patternUnits="userSpaceOnUse">
+      <rect width="16" height="8" fill="#673b28"/>
+      <path d="M0 1H16" stroke="#bd7042"/>
+    </pattern>
+    <g id="byte">
+      <rect width="169" height="122" fill="#713e27" stroke="#ffad66"/>
+    </g>
+    <g id="stack">
+      <rect width="122" height="258" fill="url(#rows)" stroke="#ffad66"/>
+    </g>
+  </defs>
+  <rect width="1220" height="738" fill="#101b29"/>
+  <text x="48" y="52" font-size="29" font-weight="bold">Placa de memoria</text>
+  <text x="1170" y="50" text-anchor="end" font-size="18" fill="#a6bccf">RV32I    /    18 RAM    /    507 × 329 × 508 bloques</text>
+  <path d="M48 75H1172" stroke="#41536a"/>
+  <text x="48" y="115" font-size="18" font-weight="bold">Planta</text>
+  <text x="555" y="115" font-size="14" text-anchor="end" fill="#a6bccf">Norte arriba   ·   X →   Z ↓</text>
+  <g transform="translate(48 140)">
+    <rect width="507" height="508" fill="url(#grid)" stroke="#536781"/>
+    <path d="M136 56H347V93H303V238H175V120H136Z" fill="#274f77" stroke="#6fb4ee"/>
+    <rect x="12" y="131" width="135" height="79" fill="#44366b" stroke="#b59bf8"/>
+    <rect x="100" y="120" width="75" height="105" fill="#245354" stroke="#6dd8c7"/>
+    <rect x="141" y="239" width="114" height="269" fill="#304168" stroke="#8caaff"/>
+    <g font-size="15" font-weight="bold" text-anchor="middle">
+      <text x="56" y="176">CTRL</text>
+      <text x="137" y="176">LANE</text>
+      <text x="239" y="146">MAP</text>
+      <text x="198" y="366">ROM</text>
+      <text x="198" y="388" font-weight="normal">16 KiB</text>
+    </g>
+    <path d="M175 168H303 M175 175H303 M175 182H303 M175 189H303 M175 196H303 M175 203H303 M175 210H303 M175 217H303" stroke="#75cbfc" stroke-width="1.8"/>
+    <rect x="304" width="34" y="0" height="495" fill="#2d2a28" stroke="#b78960" stroke-dasharray="4 3"/>
+    <rect x="306" y="1" width="27" height="430" fill="url(#bus)"/>
+    <use href="#byte" x="338" y="1"/><use href="#byte" x="338" y="125"/>
+    <use href="#byte" x="338" y="249"/><use href="#byte" x="338" y="373"/>
+    <g font-size="16" font-weight="bold" text-anchor="middle">
+      <text x="422" y="66">Byte 3</text><text x="422" y="190">Byte 1</text>
+      <text x="422" y="314">Byte 2</text><text x="422" y="438">Byte 0</text>
+    </g>
+  </g>
+  <text x="635" y="115" font-size="18" font-weight="bold">Perfil de la RAM</text>
+  <text x="1170" y="115" text-anchor="end" fill="#a6bccf" font-size="14">Vista desde el oeste   ·   Z →   Y ↑</text>
+  <g transform="translate(675 140)">
+    <rect width="495" height="329" fill="url(#grid)" stroke="#536781"/>
+    <use href="#stack" x="1" y="0"/><use href="#stack" x="125" y="32"/>
+    <use href="#stack" x="249" y="16"/><use href="#stack" x="373" y="48"/>
+    <rect x="1" y="310" width="430" height="4" fill="#56e4ce"/>
+    <rect x="56" y="292" width="37" height="12" fill="#274f77" stroke="#6fb4ee"/>
+    <g font-size="14" text-anchor="end" fill="#a6bccf">
+      <text x="-10" y="6">328</text><text x="-10" y="206">128</text><text x="-10" y="329">0</text>
+    </g>
+    <g font-size="15" text-anchor="middle" font-weight="bold">
+      <text x="62" y="132">31 … 24</text><text x="186" y="164">15 … 8</text>
+      <text x="310" y="148">23 … 16</text><text x="434" y="180">7 … 0</text>
+    </g>
+  </g>
+  <g font-size="16">
+    <rect x="637" y="509" width="14" height="14" fill="#ffad66"/>
+    <text x="665" y="522">64 pisos por byte con 32 palabras en cada piso.</text>
+    <rect x="637" y="548" width="14" height="14" fill="#56e4ce"/>
+    <text x="665" y="561">Direcciones, reloj y permiso de escritura en Y=16–18.</text>
+    <rect x="637" y="587" width="14" height="14" fill="#75cbfc"/>
+    <text x="665" y="600">Datos en paralelo entre LANE, MAP y la RAM.</text>
+    <rect x="637" y="626" width="14" height="14" fill="#3875a5"/>
+    <text x="665" y="639">La esquina de MAP pasa bajo el byte 3.</text>
+  </g>
+  <path d="M48 676H1172" stroke="#41536a"/>
+  <text x="48" y="712" font-size="15" fill="#a6bccf">Esquema a escala en bloques locales. Se simplifican las conexiones internas y se omiten los mandos de prueba.</text>
+</svg>

@@ -12,7 +12,6 @@ from sponge import Mundo
 COLOR = "orange_concrete"
 LEVER = "lever[face=floor,facing=north,powered=false]"
 LAMP = "redstone_lamp[lit=false]"
-ADDR = [1 + 4 * i for i in range(6)]
 BITS = [48 + 7 * i for i in range(8)]
 WE, BE, CLK = 30, 34, 38
 PITCH = 4
@@ -37,10 +36,23 @@ class Circuit(Mundo):
             )
 
 
-def bank(lanes):
+def bank(lanes, *, words=64, byte_count=4, extension=0):
+    # En RAM se amplía la dirección antes del mismo tramo de lectura y escritura.
+    addr = [1 + 4 * i for i in range(words.bit_length() - 1)]
+    bits = [z + extension for z in BITS]
+    we, be, clk = WE + extension, BE + extension, CLK + extension
+    if (
+        words < 2
+        or lanes <= 0
+        or words % lanes
+        or words & (words - 1)
+        or addr[-1] + 3 > 24 + extension
+        or byte_count < 1
+    ):
+        raise ValueError("Geometría de la matriz de memoria inválida")
     m = Circuit()
-    groups = 64 // lanes
-    floors = 4 * groups
+    groups = words // lanes
+    floors = byte_count * groups
     last = 11 + 5 * (lanes - 1)
     pins = {"A": [], "WD": [], "Q": [], "BE": []}
 
@@ -73,16 +85,19 @@ def bank(lanes):
                     glass(x, h + dy)
         return [0, y, z]
 
-    for z in ADDR:
+    for z in addr:
         pins["A"].append(control(5, z, floors))
-    for name, z in [("WE", WE), ("CLK", CLK)]:
+    for name, z in [("WE", we), ("CLK", clk)]:
         pins[name] = control(5, z, floors)
-    for byte in range(4):
+    for byte in range(byte_count):
         y = byte * groups * PITCH
         h = (groups - 1) * PITCH
-        pins["BE"].append(control(y + 5, BE, groups))
-        for z in BITS:
-            pins["WD"].append(incoming(0, y + 1, z, h))
+        pins["BE"].append(control(y + 5, be, groups))
+        for z in bits:
+            if extension:
+                pins["WD"].append(control(y + 1, z, groups))
+            else:
+                pins["WD"].append(incoming(0, y + 1, z, h))
             m.tower(1, y + 1, z + 5, h)
             m.rep(0, y + 1 + h, z + 5, "west")
             pins["Q"].append([0, y + 1 + h, z + 5])
@@ -97,7 +112,7 @@ def bank(lanes):
     for deck in range(floors):
         y = PITCH * deck
         group = deck % groups
-        for bit, z in enumerate(ADDR):
+        for bit, z in enumerate(addr):
             choices = {
                 (address >> bit) & 1
                 for address in range(group * lanes, (group + 1) * lanes)
@@ -112,19 +127,20 @@ def bank(lanes):
                 m.rep(8, y + 5, literal, "east")
                 rail(y + 5, literal, 9, last - 2, "east")
         # Los dos caminos de CLK coinciden hasta el ramal de retardo.
-        for z in (WE, BE, CLK):
+        for z in (we, be, clk):
             m.rep(6, y + 5, z, "east")
             m.put(7, y + 5, z, COLOR)
             m.rep(8, y + 5, z, "east")
             rail(y + 5, z, 9, last + 1, "east")
-        m.torch(7, y + 5, CLK + 1, "south")
-        for z in range(CLK + 2, CLK + 5):
+        m.torch(7, y + 5, clk + 1, "south")
+        for z in range(clk + 2, clk + 5):
             m.wire(7, y + 5, z)
-        m.rep(8, y + 5, CLK + 4, "east", 4)
-        rail(y + 5, CLK + 4, 9, last + 1, "east")
-        for z in BITS:
-            m.rep(2, y + 1, z, "east")
-            rail(y + 1, z, 3, last, "east")
+        m.rep(8, y + 5, clk + 4, "east", 4)
+        rail(y + 5, clk + 4, 9, last + 1, "east")
+        for z in bits:
+            start = 6 if extension else 2
+            m.rep(start, y + 1, z, "east")
+            rail(y + 1, z, start + 1, last, "east")
             m.rep(2, y + 1, z + 5, "west")
             rail(y + 1, z + 5, 3, last, "west")
         for lane in range(lanes):
@@ -132,38 +148,39 @@ def bank(lanes):
             x = 11 + 5 * lane
             read = x - 2
             write = x + 1
-            for z in range(2, 25):
-                if z == 16:
+            for z in range(2, 25 + extension):
+                if z % 16 == 0:
                     m.rep(read, y + 3, z, "south")
                 else:
                     m.wire(read, y + 3, z)
-            for bit, z in enumerate(ADDR):
+            for bit, z in enumerate(addr):
                 m.torch(read, y + 4, z + 1, "south" if (a >> bit) & 1 else "north")
             # Una única decodificación de dirección alimenta lectura y escritura.
-            m.rep(read + 1, y + 3, 24, "east")
-            m.wire(read + 2, y + 3, 24)
+            m.rep(read + 1, y + 3, 24 + extension, "east")
+            m.wire(read + 2, y + 3, 24 + extension)
             for bus, start, end, boosts in ((read, 25, 26, ()), (write, 24, 45, (32,))):
-                for z in range(start, end - 1):
-                    if z in boosts:
+                end += extension
+                for z in range(start + extension, end - 1):
+                    if z - extension in boosts:
                         m.rep(bus, y + 3, z, "south")
                     else:
                         m.wire(bus, y + 3, z)
                 m.rep(bus, y + 3, end - 1, "south")
                 m.put(bus, y + 3, end, COLOR)
                 m.torch(bus, y + 3, end + 1, "south")
-                for z in range(end + 2, BITS[-1] + (4 if bus == read else 3)):
-                    if z in (40, 54, 68, 82, 96):
+                for z in range(end + 2, bits[-1] + (4 if bus == read else 3)):
+                    if z - extension in (40, 54, 68, 82, 96):
                         m.rep(bus, y + 3, z, "south")
                     else:
                         m.wire(bus, y + 3, z)
-            for z in (WE, BE, CLK, CLK + 4):
+            for z in (we, be, clk, clk + 4):
                 m.torch(
                     write,
                     y + 4,
-                    z + 1 if z != CLK + 4 else z - 1,
-                    "south" if z != CLK + 4 else "north",
+                    z + 1 if z != clk + 4 else z - 1,
+                    "south" if z != clk + 4 else "north",
                 )
-            for z in BITS:
+            for z in bits:
                 m.rep(x, y + 1, z + 1, "south")
                 m.rep(x, y + 1, z + 2, "south")  # Repetidor que almacena el bit
                 m.rep(x + 1, y + 1, z + 2, "west")
