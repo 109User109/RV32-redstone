@@ -1,0 +1,30 @@
+{
+  "casos": 480,
+  "transiciones": 112,
+  "ticks": {
+    "RWORD a LD": {
+      "subida": 87,
+      "bajada": 87
+    },
+    "SD a WD": {
+      "subida": 36,
+      "bajada": 36
+    },
+    "OFF a LD": {
+      "subida": 91,
+      "bajada": 91
+    },
+    "F3 a LD": {
+      "subida": 84,
+      "bajada": 65
+    },
+    "F3 a BE": {
+      "subida": 40,
+      "bajada": 39
+    },
+    "F3 a WD": {
+      "subida": 51,
+      "bajada": 51
+    }
+  }
+}

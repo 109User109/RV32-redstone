@@ -198,15 +198,16 @@ fn main() {
     for _ in 0..if mode == "parcela" { 1800 } else { 256 } {
         tick(&mut world);
     }
+    // En precarga, aplicar primero los mandos de prueba y guardar sólo al final.
+    let mut after = None;
     if let Some(destination) = args.next() {
         let mut coordinate = || args.next().unwrap().parse().unwrap();
-        snapshot(
-            &world,
-            [x, y, z],
-            BlockPos::new(coordinate(), coordinate(), coordinate()),
-            &destination,
-            mode != "parcela",
-        );
+        let offset = BlockPos::new(coordinate(), coordinate(), coordinate());
+        if mode == "precarga" {
+            after = Some((offset, destination));
+        } else {
+            snapshot(&world, [x, y, z], offset, &destination, mode != "parcela");
+        }
     }
     if compiled {
         rp.compile(
@@ -282,5 +283,8 @@ fn main() {
             "read" => println!("{}", u8::from(power(&world, pos))),
             _ => panic!("comando desconocido: {cmd}"),
         }
+    }
+    if let Some((offset, destination)) = after {
+        snapshot(&world, [x, y, z], offset, &destination, false);
     }
 }

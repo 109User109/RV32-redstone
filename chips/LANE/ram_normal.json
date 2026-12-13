@@ -1,0 +1,10 @@
+{
+  "escrituras": 198,
+  "inhibidas": 6,
+  "lecturas": 498,
+  "transiciones": 26,
+  "ticks_A_LD": {
+    "subida": 123,
+    "bajada": 122
+  }
+}

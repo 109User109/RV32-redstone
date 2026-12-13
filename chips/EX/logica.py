@@ -47,6 +47,9 @@ def pla(m, source, terms, outputs, origin):
         for x in dest:
             wall(m, x, oy + 2, z + 1, "south")
     for j, name in enumerate(outputs):
+        # Las posiciones vacías reservan espacio entre pines de salida.
+        if name is None:
+            continue
         x = ox + 4 * j
         sel = [oz + 7 + 2 * i for i, (_, o) in enumerate(terms) if name in o]
         for z in range(min(sel), oz + zlast):
@@ -56,7 +59,7 @@ def pla(m, source, terms, outputs, origin):
                 m.wire(x, oy + 1, z)
         m.rep(x, oy + 1, oz + zlast, "south")
     return {n: (start + 4 * j, oy + 5, oz) for j, n in enumerate(source)}, {
-        n: (ox + 4 * j, oy + 1, oz + zlast) for j, n in enumerate(outputs)
+        n: (ox + 4 * j, oy + 1, oz + zlast) for j, n in enumerate(outputs) if n is not None
     }
 
 
