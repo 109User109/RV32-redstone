@@ -56,17 +56,20 @@ def riser(m, y, z, layers, output):
         m.rep(0, h + 3, z, "west")
 
 
-def bank(values, lanes):
+def bank(values, lanes, address_lines=ADDRESS, data_lines=DATA):
+    # ROM permite ampliar el decodificador compartiendo los colectores de Q.
+    if len(values) != 1 << len(address_lines) or len(values) % lanes:
+        raise ValueError("La capacidad debe coincidir con las líneas de dirección y los pisos")
     m = Mundo()
-    layers = 256 // lanes
+    layers = len(values) // lanes
     last = 10 + 2 * (lanes - 1)
-    for z in ADDRESS:
+    for z in address_lines:
         riser(m, 5, z, layers, False)
-    for z in DATA:
+    for z in data_lines:
         riser(m, 1, z, layers, True)
     for layer in range(layers):
         y = 4 * layer
-        for bit, z in enumerate(ADDRESS):
+        for bit, z in enumerate(address_lines):
             # Señal directa e inversa. Los bits de piso usan solo una polaridad.
             choices = {((layer * lanes + j) >> bit) & 1 for j in range(lanes)}
             m.rep(6, y + 5, z, "east")
@@ -82,7 +85,7 @@ def bank(values, lanes):
                         m.rep(x, y + 5, rail, "east")
                     else:
                         m.wire(x, y + 5, rail)
-        for z in DATA:
+        for z in data_lines:
             m.rep(6, y + 1, z, "west")
             for x in range(7, last + 2):
                 if x % 16 == 0:
@@ -92,15 +95,15 @@ def bank(values, lanes):
         for lane in range(lanes):
             address = layer * lanes + lane
             x = 10 + 2 * lane
-            for z in range(1, DATA[-1] + 1):
+            for z in range(1, data_lines[-1] + 1):
                 if z % 16 == 0:
                     m.rep(x, y + 3, z, "south")
                 else:
                     m.wire(x, y + 3, z)
-            for bit, z in enumerate(ADDRESS):
+            for bit, z in enumerate(address_lines):
                 rail = z if address >> bit & 1 else z + 2
                 torch(m, x, y + 4, z + 1, "south" if rail == z else "north")
-            for bit, z in enumerate(DATA):
+            for bit, z in enumerate(data_lines):
                 if values[address] >> bit & 1:
                     torch(m, x + 1, y + 2, z, "east")
     return m

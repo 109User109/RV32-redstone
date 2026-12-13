@@ -1,0 +1,32 @@
+{
+  "bancos": 16,
+  "cruces": 15,
+  "comprobaciones": 53,
+  "flancos": 9,
+  "ticks": {
+    "PC a ROM": {
+      "subida": 159,
+      "bajada": 159
+    },
+    "PC a LD": {
+      "subida": 216,
+      "bajada": 216
+    },
+    "CLK a ROM": {
+      "subida": 275,
+      "bajada": 292
+    },
+    "CLK a LD": {
+      "subida": 333,
+      "bajada": 349
+    },
+    "TMP a ROM": {
+      "subida": 166,
+      "bajada": 167
+    },
+    "TMP a LD": {
+      "subida": 221,
+      "bajada": 225
+    }
+  }
+}

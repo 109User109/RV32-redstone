@@ -2,7 +2,12 @@
 
 import json
 
-from generar import HERE, LAMP, LEVER, Board, subtract, wall  # isort: split
+if __package__:
+    from .generar import HERE, LAMP, LEVER, Board, design, subtract, wall
+else:
+    from generar import HERE, LAMP, LEVER, Board, design, subtract, wall
+
+# isort: split
 
 from EX.generar import macro
 from ROM256.sponge import DIR
@@ -23,18 +28,24 @@ def translate(pt):
     return x + DX, y, z + DZ
 
 
-def place(m, name):
-    cells, pins = macro(name)
-    ox, oy, oz = ORIGINS[name]
+def place(m, name, origins, cartridge, count):
+    if name == "ROM":
+        cells, pins = macro(str(cartridge.resolve()), "ROM")
+    elif name == "MAP" and cartridge:
+        body, pins, _ = design(count, 1, 2)
+        cells = body.blocks
+    else:
+        cells, pins = macro(name)
+    ox, oy, oz = origins[name]
 
     def tr(pt):
         x, y, z = pt
-        if name == "ROM256":
+        if name in ("ROM256", "ROM"):
             x, z = z, x
         return ox + x, oy + y, oz + z
 
     for pt, b in cells.items():
-        if name == "ROM256":
+        if name in ("ROM256", "ROM"):
             for old, new in zip(
                 ("north", "south", "east", "west"),
                 ("west", "east", "south", "north"),
@@ -94,8 +105,8 @@ def bridge(m, x, h, z, taps, south):
         m.wire(target, h - 4, z + 1)
 
 
-def data(m, banks):
-    a, ram, lane, rom = [banks[k] for k in ("MAP", "RAM64", "LANE", "ROM256")]
+def data(m, banks, rom):
+    a, ram, lane = [banks[k] for k in ("MAP", "RAM64", "LANE")]
     m.shade = "cyan_concrete"
     for name in ("WD", "BE"):
         for (x, y, z), (u, v, w) in zip(lane[name], ram[name], strict=True):
@@ -112,10 +123,10 @@ def data(m, banks):
         m.rep(x, y, z - 1, "north")
 
 
-def address(m, banks, p):
-    a, c, l, r, o = [banks[k] for k in ("MAP", "CTRL", "LANE", "RAM64", "ROM256")]
+def address(m, banks, p, aw):
+    a, c, l, r = [banks[k] for k in ("MAP", "CTRL", "LANE", "RAM64")]
     m.shade = "lime_concrete"
-    for i, (x, y, _) in enumerate(a["OP"] + a["F3"] + a["ADDR"][:10]):
+    for i, (x, y, _) in enumerate(a["OP"] + a["F3"] + a["ADDR"][: 2 + len(aw)]):
         z = -10 - 2 * i
         if i < 7:
             m.on(x, y, -5, LEVER)
@@ -132,7 +143,7 @@ def address(m, banks, p):
         elif i < 9:
             taps = [l["OFF"][i - 7][0]]
         else:
-            taps = [o["A"][i - 9][0]]
+            taps = [aw[i - 9][0]]
             if i < 15:
                 taps.append(152 - 4 * (i - 9))
         bridge(m, x, 18, z, taps, False)
@@ -243,17 +254,29 @@ def clock(m, p):
     m.rep(167, 28, 102, "east")
 
 
-def build():
-    chip = json.loads((HERE / "pines.json").read_text())
-    if (chip["bancos_rom"], chip["bancos_ram"], chip["paso_datos"]) != (1, 1, 2):
-        raise ValueError("El montaje requiere MAP de paso 2 con un banco de cada tipo")
+def build(cartridge=None):
+    origins = ORIGINS.copy()
+    if cartridge:
+        count = json.loads((cartridge / "pines.json").read_text())["bancos"]
+        program, port = "ROM", "AW"
+        x, y, z = origins.pop("ROM256")
+        origins[program] = (x - 4 * (count.bit_length() - 1), y, z)
+    else:
+        count = 1
+        program, port = "ROM256", "A"
+        chip = json.loads((HERE / "pines.json").read_text())
+        if (chip["bancos_rom"], chip["bancos_ram"], chip["paso_datos"]) != (1, 1, 2):
+            raise ValueError(
+                "El montaje requiere MAP de paso 2 con un banco de cada tipo"
+            )
     m = Board()
-    banks = {name: place(m, name) for name in ORIGINS}
+    banks = {name: place(m, name, origins, cartridge, count) for name in origins}
+    rom = banks[program]
     base = len(m.blocks)
     p = {"OP": [], "F3": []}
-    data(m, banks)
+    data(m, banks, rom)
     links = len(m.blocks) - base
-    address(m, banks, p)
+    address(m, banks, p, rom[port])
     flags(m, banks)
     write_enable(m)
     clock(m, p)
@@ -266,13 +289,13 @@ def build():
         ("LANE", ["WD", "BE", "LD"]),
         ("CTRL", ["PH", "CAUSE", "HALT", "RETIRE", "STORE", "RF_WE"]),
         ("RAM64", ["WE", "Q"]),
-        ("ROM256", ["Q"]),
+        (program, ["Q"]),
     ]:
         for name in names:
             probes[chip if name == "Q" else name] = banks[chip][name]
     for chip, names in [
         ("CTRL", ("FETCH_OK", "ALIGN_ERR", "MAP_ERR", "OP")),
-        ("ROM256", ("A",)),
+        (program, (port,)),
         ("LANE", ("OFF", "F3")),
         ("RAM64", ("A",)),
         ("MAP", ("PH", "OP", "F3")),
@@ -318,7 +341,7 @@ def build():
     return out, {
         "pines": bus(p),
         "sondas": bus(probes),
-        "origenes": {n: translate(v) for n, v in ORIGINS.items()},
+        "origenes": {n: translate(v) for n, v in origins.items()},
         "piezas": base,
         "enlaces_datos": links,
     }
