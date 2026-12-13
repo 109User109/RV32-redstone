@@ -1,0 +1,102 @@
+{
+  "casos": 725,
+  "transiciones": 78,
+  "ticks": {
+    "ROM_Q a RWORD": {
+      "subida": 44,
+      "bajada": 44
+    },
+    "PH a ADDR": {
+      "subida": 28,
+      "bajada": 28
+    },
+    "PH a RWORD": {
+      "subida": 109,
+      "bajada": 99
+    },
+    "PH a FETCH_OK": {
+      "subida": 49,
+      "bajada": 40
+    },
+    "PH a RAM_SEL": {
+      "subida": 48,
+      "bajada": 39
+    },
+    "TMP a ADDR": {
+      "subida": 10,
+      "bajada": 10
+    },
+    "TMP a RWORD": {
+      "subida": 91,
+      "bajada": 86
+    },
+    "TMP a FETCH_OK": {
+      "subida": 31,
+      "bajada": 26
+    },
+    "TMP a RAM_SEL": {
+      "subida": 30,
+      "bajada": 25
+    },
+    "PH a VID_SEL": {
+      "subida": 48,
+      "bajada": 39
+    },
+    "TMP a VID_SEL": {
+      "subida": 30,
+      "bajada": 25
+    },
+    "PH a ALIGN_ERR": {
+      "subida": 28,
+      "bajada": 28
+    },
+    "PH a MAP_ERR": {
+      "subida": 41,
+      "bajada": 55
+    },
+    "TMP a ALIGN_ERR": {
+      "subida": 20,
+      "bajada": 20
+    },
+    "TMP a MAP_ERR": {
+      "subida": 30,
+      "bajada": 37
+    },
+    "RAM_Q a RWORD": {
+      "subida": 16,
+      "bajada": 16
+    },
+    "VID_Q a RWORD": {
+      "subida": 21,
+      "bajada": 21
+    },
+    "KEYS a RWORD": {
+      "subida": 22,
+      "bajada": 22
+    },
+    "PC a ADDR": {
+      "subida": 10,
+      "bajada": 10
+    },
+    "PC a FETCH_OK": {
+      "subida": 31,
+      "bajada": 21
+    },
+    "PC a ALIGN_ERR": {
+      "subida": 20,
+      "bajada": 20
+    },
+    "PC a MAP_ERR": {
+      "subida": 30,
+      "bajada": 37
+    },
+    "OP a MAP_ERR": {
+      "subida": 20,
+      "bajada": 20
+    },
+    "F3 a MAP_ERR": {
+      "subida": 21,
+      "bajada": 21
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "flancos": 69,
+  "comprobaciones": 532,
+  "escrituras_RAM": 4,
+  "ROM_recorrida": 256,
+  "RAM_recorrida": 64,
+  "CLK_CTRL": 35,
+  "CLK_RAM64": 35,
+  "CLK_LD": [
+    237,
+    1,
+    263,
+    320,
+    1,
+    270
+  ]
+}
