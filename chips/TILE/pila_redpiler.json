@@ -1,0 +1,10 @@
+{
+  "caja": [
+    129,
+    64,
+    67
+  ],
+  "pares": 2,
+  "flancos_por_pareja": 32,
+  "estabilidad_antes_y_despues": 24
+}
