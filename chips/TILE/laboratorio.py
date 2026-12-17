@@ -6,17 +6,18 @@ from generar import HERE, LAMP, LEVER, Panel  # isort: split
 
 from EX.generar import macro
 from IMM.laboratorio import label_entities
+from TILE.marco import cabinet
 
 BUTTON = "stone_button[face=floor,facing=north,powered=false]"
-WORLD = (8196, 8, 4)
-ORIGIN = (2, 12, 104)
+WORLD = (10756, 8, 4)
+ORIGIN = (2, 12, 54)
 
 
 def display():
     path = HERE / "pines.json"
     meta = json.loads(path.read_text())
-    if meta["paso_pixel"] != [4, 4]:
-        raise ValueError("El visor usa la pareja con paso de cuatro bloques.")
+    if meta["paso_pixel"] != [2, 2]:
+        raise ValueError("El visor usa la pareja con paso de dos bloques.")
     blocks, _ = macro("TILE", "pareja")
     m = Panel()
 
@@ -67,19 +68,7 @@ def display():
             for d in range(4):
                 m.wire(57, 21 + min(d, 2), 177 - d)
             m.route(57, 23, 173, 170, [173, 170])
-    for x in range(132):
-        for y in range(10, 46):
-            if 2 <= x < 130 and 12 <= y < 44:
-                continue
-            edge = x in (0, 131) or y in (10, 45)
-            shade = "cyan_concrete" if edge else "gray_concrete"
-            if edge and y in (10, 45) and x in (65, 66):
-                shade = "yellow_concrete"
-            m.put(x, y, 104, shade)
-    for x in (3, 128):
-        for y in range(10):
-            for z in range(104, 108):
-                m.put(x, y, z, "gray_concrete")
+    cabinet(m, probes["PIX"])
     # Corredor cerrado y balcón con espacio para ver la imagen entera.
     for z in range(11, 169):
         for x in range(61, 70):

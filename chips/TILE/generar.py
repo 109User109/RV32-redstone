@@ -10,6 +10,7 @@ sys.path.insert(0, str(HERE.parent / "EX"))
 from cableado import Board  # isort: split
 
 from REG.generar import LAMP, LEVER, wall
+from TILE.frente import compact, coordinates
 
 PORTS = ("ROW", "CLK", "WE", "BE", "WD", "Q")
 # Posiciones X de los montantes y de los tres decodificadores
@@ -236,14 +237,26 @@ def fixture(out, name, m, pins, face):
     }
 
 
-def save(out, pitch):
+def save(out, pitch, layers=2):
     out.mkdir(parents=True, exist_ok=True)
     m, pins, face = tile(pitch)
+    board, ports, grid = pair(m, pins, face, pitch)
+    if pitch == 4:
+        # VIDEO reúne las salidas de varias parejas antes de compactarlas.
+        board.blocks = {p: b for p, b in board.blocks.items() if p[2] != 0}
+        bank = {
+            "caja": board.save(out / "banco.schem"),
+            "pines": ports,
+            "salidas": grid,
+            "ocupados": len(board.blocks),
+        }
+        m, pins, face, d = compact(m, pins, face, layers)
+        board, ports, grid, depth = compact(board, ports, grid, layers)
     box = m.save(out / "TILE.schem")
     info = {
-        "revision": 1,
+        "revision": 2 if pitch == 4 else 1,
         "ancho": 16,
-        "paso_pixel": [pitch, 4],
+        "paso_pixel": [2, 2] if pitch == 4 else [pitch, 4],
         "caja": box,
         "ocupados": len(m.blocks),
         "pines": pins,
@@ -263,7 +276,6 @@ def save(out, pitch):
         },
     )
     info["ensayo"] = fixture(out, "ensayo", m, pins, face)
-    board, ports, grid = pair(m, pins, face, pitch)
     info["pareja"] = {
         "origenes": [[16 * pitch, 0, 0], [0, 0, 0]],
         "caja": board.save(out / "pareja.schem"),
@@ -272,6 +284,12 @@ def save(out, pitch):
         "ocupados": len(board.blocks),
         "cableado": len(board.blocks) - 2 * len(m.blocks),
     }
+    if pitch == 4:
+        info["banco"] = bank
+        info["matriz"] = coordinates(face, d)
+        info["pareja"]["matriz"] = coordinates(grid, depth)
+        info["pareja"]["origenes"] = [[64, 0, depth], [0, 0, depth]]
+        info["pareja"]["extra_sobre_banco"] = len(board.blocks) - bank["ocupados"]
     info["integracion"] = fixture(out, "integracion", board, ports, grid)
     (out / "pines.json").write_text(json.dumps(info, indent=2) + "\n")
     print(
@@ -283,5 +301,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--paso", type=int, choices=[4, 5, 6], default=4)
     p.add_argument("--destino", type=Path, default=HERE)
+    p.add_argument("--capas", type=int, choices=[1, 2], default=2)
     args = p.parse_args()
-    save(args.destino, args.paso)
+    save(args.destino, args.paso, args.capas)

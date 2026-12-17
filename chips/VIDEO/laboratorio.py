@@ -1,13 +1,14 @@
-"""Visor de la parcela 17. Dos mandos escriben los ojos del robot en VRAM."""
+"""Visor de la parcela 20. Dos mandos escriben los ojos del robot en VRAM."""
 
 import json
 
 from generar import HERE, LAMP, LEVER, Panel, macro, run  # isort: split
 
 from IMM.laboratorio import label_entities
+from TILE.marco import cabinet
 
-ORIGIN = (2, 8, 176)
-WORLD = (8708, 8, 4)
+ORIGIN = (2, 8, 86)
+WORLD = (10244, 8, 4)
 EYES = (range(9, 13), range(19, 23))
 BUTTON = "stone_button[face=floor,facing=north,powered=false]"
 
@@ -15,7 +16,7 @@ BUTTON = "stone_button[face=floor,facing=north,powered=false]"
 def display():
     path = HERE / "pines.json"
     meta = json.loads(path.read_text())
-    assert meta["caja"] == [257, 138, 161]
+    assert meta["caja"] == [257, 138, 251]
     cells, source = macro("VIDEO")
     m = Panel()
 
@@ -74,19 +75,7 @@ def display():
                 m.rep(tx, y, 342, "north")
                 m.shaft(tx, y, 341, 13, True)
 
-    for x in range(260):
-        for y in range(14, 146):
-            if 2 <= x < 258 and 16 <= y < 144:
-                continue
-            edge = x in (0, 259) or y in (14, 145)
-            color = "cyan_concrete" if edge else "gray_concrete"
-            if edge and x % 64 in (1, 2):
-                color = "yellow_concrete"
-            m.put(x, y, 176, color)
-    for x in (3, 256):
-        for y in range(14):
-            for z in range(176, 180):
-                m.put(x, y, z, "gray_concrete")
+    cabinet(m, probes["PIX"])
     for z in range(11, 337):
         for x in range(125, 134):
             edge = x in (125, 133)

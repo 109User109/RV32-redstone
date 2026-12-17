@@ -1,72 +1,62 @@
-# 19 · TILE de 16 × 8 píxeles
+# 19 · TILE con píxeles contiguos de 2 × 2
 
-**La [pareja](pareja.schem) muestra 32 × 8 píxeles, conserva 256 bits y devuelve la fila seleccionada como una palabra de 32 bits.** El registro de cada píxel alimenta su lámpara aunque la CPU esté leyendo otra fila. El montaje usa Java 1.20.4 y MCHPRS 0.5.2.
+**Revisión 2 para Java 1.20.4 y MCHPRS 0.5.2.** Cada bit controla cuatro lámparas que se tocan. La [pareja](pareja.schem) presenta 32 × 8 píxeles en un rectángulo de 64 × 16 lámparas, incluidos los píxeles de la unión.
 
-![Vista frontal reconstruida con las lámparas de la parcela 16](visor.svg)
+![Las 1.024 lámparas de la pareja al reabrir la parcela 21](visor.svg)
 
-## Probar la unión de los paneles
+## Probar el modelo pequeño
 
-En `127.0.0.1:25565` usá **`/tp 8261 33 8`** y mirá al sur. El frente está a 100 bloques. Desde el balcón se ven los dos paneles y, mirando hacia abajo, los tres controles.
+El [prototipo de 3 × 3 píxeles](matriz.schem) ocupa 6 × 7 × 11, con nueve palancas individuales. Se comprobaron los 512 dibujos posibles y se leyeron las 36 lámparas en cada caso. Al cambiar del blanco al negro y de vuelta, todas cambiaron en el mismo tick, con seis ticks para encender y ocho para apagar.
 
-1. Subí la palanca izquierda, esperá un segundo y pulsá el botón central **Guardar**. Se enciende el píxel 15 de la línea inferior.
-2. Subí también la derecha y repetí el pulso. El píxel 16 completa la línea.
-3. Bajá las dos palancas y volvé a pulsar para recuperar la imagen inicial. Mover una palanca por sí sola conserva la imagen.
+La celda usa el principio del [panel de lámparas de 2 × 2](https://redstone.9minecraft.net/circuits/displays/scalable-pixel-control-lamp-screen/) y el comportamiento de las [antorchas de redstone](https://minecraft.wiki/w/Redstone_torch). En [nuestro circuito](frente.py) una antorcha detrás de cada lámpara inferior alimenta también el bloque situado encima. Así se encienden las dos lámparas superiores. Los repetidores aíslan la entrada de cada celda. Los dos tramos de polvo de píxeles adyacentes se alternan entre Z=4 y Z=5 y se compensa el retardo.
 
-Las palancas están en (8263,33,11) y (8259,33,11). El botón está en (8261,33,11). Las tres conexiones pasan por un canal bajo el visor. La [parcela (16,0)](../ROM256/servidor/world/plots/p16,0) se guardó después de escribir las ocho filas con los controles físicos, con ROW=7, WE=1, BE=0110 y CLK bajo. Los restantes bits WD conservan el patrón de la línea inferior. El [laboratorio suelto](laboratorio.schem) arranca vacío. Su origen mundial es (8196,8,4) y el de la pareja dentro del laboratorio es (2,12,104).
+## Probar la unión en el mundo
 
-## Elección de la geometría
+Entrá a `127.0.0.1:25565`, usá **`/tp 10821 33 8`** y mirá al sur. Las palancas de X=10823 y X=10819 controlan los píxeles 15 y 16. Esperá un segundo y pulsá Guardar en X=10821. Las dos palancas bajas y otro pulso restauran la línea original. Los tres controles están en Y=33, Z=11.
 
-Probé tres pasos horizontales con cuatro bloques entre filas. En la versión de seis, un repetidor separa el comparador de la columna de retorno. En la de cinco, el comparador la alimenta directamente. En la de cuatro, retrasé la posición del registro tres bloques hacia atrás y desvié Q un bloque para que el retorno pase junto al bloqueo del vecino. Al final, WD y Q ocupan la misma X a alturas distintas. El reloj y el selector se reparten a ambos lados por detrás de las lámparas.
+El [laboratorio](laboratorio.schem) de la [parcela 21](../ROM256/servidor/world/plots/p21,0) empieza en (10756,8,4). La pareja se coloca en (2,12,54). El esquema suelto arranca vacío. La parcela incluye la imagen escrita por el bus.
 
-| Paso X | TILE X × Y × Z | Huella | Bloques | Pareja X × Y × Z | Huella | Bloques | Cableado de pareja |
-|---|---|---:|---:|---|---:|---:|---:|
-| 6 | 96 × 32 × 45 | 4.320 | 22.263 | 192 × 32 × 62 | 11.904 | 48.138 | 3.612 |
-| 5 | 80 × 32 × 45 | 3.600 | 19.799 | 160 × 32 × 62 | 9.920 | 43.050 | 3.452 |
-| **4** | **65 × 32 × 49** | **3.185** | **19.031** | **129 × 32 × 66** | **8.514** | **41.354** | **3.292** |
+## Elección del cableado
 
-| Paso X | TILE CLK → luz ↑ / ↓ | Pareja CLK → luz ↑ / ↓ | Pareja CLK → Q ↑ / ↓ | Pareja ROW → Q ↑ / ↓ |
-|---|---|---|---|---|
-| 6 | 34 / 36 | 47 / 49 | 57 / 57 | 62 / 60 |
-| 5 | 33 / 35 | 45 / 47 | 54 / 54 | 58 / 56 |
-| **4** | **34 / 36** | **46 / 48** | **60 / 60** | **61 / 60** |
+Se conserva la memoria de paso cuatro. El nuevo frente concentra las salidas en dos etapas. Primero se acercan las columnas y luego las filas. Las columnas alternas aprovechan dos niveles de la misma hilera para cruzarse. Esto evita sacar pistas por encima de la memoria.
 
-Máximos observados en ticks de redstone desde el cambio del mando hasta el último cambio de la señal indicada. CLK se midió al encender y apagar filas enteras. ROW se midió alternando las filas 0 y 7. Los tiempos coinciden entre motores. El paso 5 lee tres ticks antes en la prueba de dirección. Elegí el **paso 4** porque ocupa un 14,2 % menos de planta en la pareja y da píxeles cuadrados, incluso en las uniones. El frente útil mide 64 × 32 por pieza y 128 × 32 por pareja. De la primera a la última lámpara, contando ambos extremos, hay 61 × 29 y 125 × 29 bloques respectivamente.
+| Capas | TILE X × Y × Z | Huella | Bloques | Pareja X × Y × Z | Huella | Bloques | CLK → luz TILE ↑ / ↓ | CLK → luz pareja ↑ / ↓ |
+|---|---|---:|---:|---|---:|---:|---:|---:|
+| 1 | 65 × 32 × 99 | 6.435 | 33.319 | 129 × 32 × 132 | 17.028 | 82.218 | 53 / 55 | 67 / 69 |
+| **2** | **65 × 32 × 91** | **5.915** | **31.271** | **129 × 32 × 116** | **14.964** | **74.026** | **52 / 54** | **66 / 68** |
 
-## Integración física · revisión 1
+En ambas variantes, CLK → Q tardó hasta 45 / 45 ticks de redstone en TILE y 60 / 60 en la pareja. ROW → Q tardó 47 / 46 y 61 / 60. Elegí dos niveles porque ahorran 16 bloques de fondo y 8.192 bloques ocupados por pareja. El [ensayo](ensayo.schem) agrega 78 bloques y la [integración](integracion.schem) de la pareja agrega 146.
 
-La esquina mínima es (0,0,0). El frente mira al norte y se observa mirando al sur. El bit 0 queda a la izquierda. La lámpara de columna i y fila r está en (62−4i, 29−4r, 0). Los [pines](pines.json) están sobre la cara sur. ROW, WD, BE, WE y CLK entran hacia −Z. Q sale hacia +Z. La subida de CLK abre una ventana de escritura solo en la fila seleccionada y los bytes habilitados. BE[0] corresponde a los ocho bits bajos.
+## Integración
 
-- [TILE](TILE.schem) tiene los pines en Z=48. WD[i] y Q[i] comparten X=61−4i, a Y=1 e Y=29. A Y=3 se ubican ROW en X=0,3,7, BE en X=19,15, WE en X=11 y CLK en X=23. El [ensayo](ensayo.schem) añade 78 bloques y termina en Z=49.
-- **El paso de repetición es 64 en X y 32 en Y.** La caja mide 65 en X porque el último bloqueo y el primer retorno de la pieza contigua usan espacios distintos de la misma columna. Al ensamblar, pegar solo los bloques ocupados. Para copias independientes en Z, el paso con un bloque de aire es 50.
-- En la pareja el panel bajo comienza en (64,0,0), el alto en (0,0,0). Ambos conservan el rumbo. En Z=65, WD[i] y Q[i] usan X=125−4i, con las mismas alturas. BE está a Y=3 en X=83,79,19,15. A Y=11 se ubican ROW en X=32,35,39, WE en X=43 y CLK en X=55. La [integración con mandos](integracion.schem) suma 146 bloques. Para VIDEO usar la pareja sin esos mandos.
+Las coordenadas son locales con origen en la esquina mínima (0,0,0). El jugador mira al sur. Cada punto de `frente` en [pines.json](pines.json) designa la lámpara de menor X e Y. Las otras tres suman (1,0,0), (0,1,0) y (1,1,0). El paso es dos hacia −X por columna y dos hacia −Y por fila. La fila 0 queda arriba. En TILE la primera sonda está en (46,23,0) y en la pareja en (94,23,0).
+
+- En [TILE](TILE.schem) la cara de pines pasó de Z=48 a 90 y en la pareja de 65 a 115. WD, ROW, WE, BE y CLK entran hacia −Z. Q sale hacia +Z. El orden y las coordenadas X e Y se conservan. El paso de TILE es 64 × 32 × 92 pegando solo los bloques ocupados.
+- Para una pantalla mayor se repite el [banco sin frente](banco.schem) de 32 × 8 bits, con paso 128 × 32 en X e Y y 67 en Z con aire. La caja mide 129 × 32 × 66 y ocupa 37.258 bloques. La última columna se intercala con la primera del vecino. [VIDEO](../VIDEO/ESTADO.md) agrupa ocho bancos antes de colocar un solo frente continuo. Pegar varias parejas terminadas dejaría márgenes entre sus pantallas.
 
 ## Verificación
 
-En cada variante y motor se comprobaron 539 estados durante 175 flancos de TILE y 931 estados durante 305 flancos de la pareja. Se contrastó cada lámpara, Q y su carga. Las pruebas cubren esquinas, damero 5555/AAAA, máscaras individuales, WE bajo, BE nulo, cambios durante CLK alto y un uno móvil por todos los píxeles. Cambiar solo ROW no alteró la imagen. [Tiempos normales](tiempos_normal.json) · [Tiempos Redpiler](tiempos_redpiler.json)
+Por variante y motor se comprobaron 539 estados de TILE y 931 de la pareja, incluidos un uno móvil por los 256 píxeles, extremos, tablero, máscaras de byte, bloqueo, lectura y retención. En las comparaciones de imagen se leen las cuatro lámparas de cada píxel. Las trazas de retardo siguen una lámpara por grupo. Se ensayó además una pila de dos parejas con mandos independientes, 32 flancos por pareja y 24 ticks estables a cada lado. [Tiempos normales](tiempos_normal.json) · [Redpiler](tiempos_redpiler.json) · [Pila normal](pila_normal.json) · [Pila Redpiler](pila_redpiler.json)
 
-También probé dos parejas apiladas sin hueco en una caja de 129 × 64 × 67 con mandos independientes. Se verificaron los 512 píxeles y ambos retornos en 32 flancos por pareja con datos distintos y entradas estables 24 ticks antes y después de la subida. Es una ventana ensayada. Queda medir la carga del controlador completo. [Pila normal](pila_normal.json) · [Pila Redpiler](pila_redpiler.json)
-
-Desde la raíz, con Python y el motor del proyecto:
+Desde la raíz se puede repetir la construcción y la prueba en una copia temporal de la parcela.
 
 ```sh
 set -eu
 motor=$(bash chips/ROM256/compilar-motor.sh)
 dir=chips/TILE
 tmp=$(mktemp -d)
-for paso in 6 5 4; do
-  python3 "$dir/generar.py" --paso "$paso" --destino "$tmp/$paso"
-  for modo in normal redpiler; do
-    python3 "$dir/verificar.py" "$motor" "$modo" "$tmp/$paso"
-  done
+for modo in normal redpiler; do
+  python3 "$dir/matriz.py" "$motor" "$modo"
 done
+python3 "$dir/generar.py" --capas 1 --destino "$tmp/una"
 python3 "$dir/generar.py"
 python3 "$dir/laboratorio.py"
 for modo in normal redpiler; do
+  python3 "$dir/verificar.py" "$motor" "$modo" "$tmp/una"
+  python3 "$dir/verificar.py" "$motor" "$modo"
   python3 "$dir/apilar.py" "$motor" "$modo"
 done
 python3 "$dir/probar_panel.py" "$motor" redpiler
-python3 "$dir/probar_panel.py" "$motor" normal --guardar "$tmp/p16,0"
-python3 "$dir/probar_panel.py" "$motor" normal --leer "$tmp/p16,0"
+python3 "$dir/probar_panel.py" "$motor" normal --guardar "$tmp/p21,0"
+python3 "$dir/probar_panel.py" "$motor" normal --leer "$tmp/p21,0"
 ```
-
-Sigue [20 · VIDEO](../../fichas/20-VIDEO.md). Ocho parejas cubrirían 64 × 32 píxeles en una caja estimada de 257 × 128 × 66 antes del selector, los retornos compartidos y el reloj global. Empezar por una hilera de dos parejas y probar el cruce de las columnas 31 y 32.

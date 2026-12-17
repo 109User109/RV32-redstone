@@ -4,9 +4,10 @@ import argparse
 import json
 from pathlib import Path
 
-from verificar import HERE, Bench  # isort: split
+from verificar import HERE  # isort: split
 
 from laboratorio import HALF
+from TILE.pruebas_frente import Bench, lamps, preview
 
 ROW = 15
 ADDR = 2 * ROW
@@ -83,28 +84,6 @@ def drawing():
     return words
 
 
-def preview(frame):
-    svg = [
-        """<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="528" viewBox="0 0 1040 528">
-<title>PAD · Lectura del visor en la parcela 18</title>
-<defs>
-<pattern id="off" width="16" height="16" patternUnits="userSpaceOnUse" x="8" y="8"><rect x="6" y="6" width="4" height="4" fill="#563932"/></pattern>
-<radialGradient id="glow"><stop stop-color="#ffbe52" stop-opacity=".8"/><stop offset="1" stop-color="#ff8316" stop-opacity="0"/></radialGradient>
-<g id="on"><circle r="11" fill="url(#glow)"/><rect x="-2" y="-2" width="4" height="4" fill="#fff2be"/></g>
-</defs>
-<rect width="1040" height="528" fill="#167782"/>
-<rect x="4" y="4" width="1032" height="520" fill="#40454d"/>
-<rect x="8" y="8" width="1024" height="512" fill="#101015"/>
-<rect x="8" y="8" width="1024" height="512" fill="url(#off)"/>"""
-    ]
-    for i in range(2048):
-        if frame >> i & 1:
-            svg.append(
-                f'<use href="#on" x="{16 + 16 * (i % 64)}" y="{16 + 16 * (i // 64)}"/>'
-            )
-    (HERE / "visor.svg").write_text("\n".join([*svg, "</svg>", ""]))
-
-
 def test(motor, mode, save, read):
     t = Bench(motor, HERE, mode, "laboratorio")
     meta = json.loads((HERE / "pines.json").read_text())["laboratorio"]
@@ -158,7 +137,7 @@ def test(motor, mode, save, read):
 
     check(0)
     if read:
-        t.sample(t.probes["PIX"], "visor", None)
+        t.sample(lamps(t.probes["PIX"]), "visor", None)
 
     def select(value):
         t.drive("BOTONES", value)
@@ -191,11 +170,11 @@ def test(motor, mode, save, read):
     check(32)
     traces = t.run()
     if read:
-        preview(traces["visor"][0])
+        preview(HERE, lamps(t.probes["PIX"]), traces["visor"][0])
     print(
         mode,
         read or save or "esquema",
-        "32 avances, tres pausas, retorno al inicio y 2048 luces correctos",
+        "32 avances, tres pausas, retorno al inicio y 8.192 luces correctos",
     )
 
 

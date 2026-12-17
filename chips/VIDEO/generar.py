@@ -10,6 +10,7 @@ sys.path.insert(0, str(HERE.parent / "EX"))
 sys.path.insert(0, str(HERE.parent))
 from EX.generar import macro
 from REG.generar import LAMP, LEVER, wall
+from TILE.frente import compact, coordinates
 from TILE.generar import Panel
 
 BASE = 8
@@ -86,8 +87,8 @@ def decoder(m, dx, h, group, half):
 
 
 def build(rows, pitch):
-    cells, _ = macro("TILE", "pareja")
-    pair = json.loads((HERE.parent / "TILE/pines.json").read_text())["pareja"]
+    cells, _ = macro("TILE", "banco")
+    pair = json.loads((HERE.parent / "TILE/pines.json").read_text())["banco"]
     back = 98 + 31 * pitch
     top = BASE + 32 * (rows - 1)
     m = Panel()
@@ -125,7 +126,7 @@ def build(rows, pitch):
                 m.wire(x + 1, y, 79)
                 wall(m, x + 1, y + 1, 79, "south")
                 m.rep(x, y, 80, "south")
-        for row in pair["frente"]:
+        for row in pair["salidas"]:
             face.extend((x + dx, y + h, z) for dx in (128, 0) for x, y, z in row)
 
     for i, (x, _, _) in enumerate(pair["pines"]["WD"]):
@@ -157,19 +158,22 @@ def build(rows, pitch):
         for tx in (x, x + 128):
             run(m, tx, BASE + 19, z - 2, d + 1)
             m.shaft(tx, BASE + 19, d, top + 23, True)
-    assert all(m.blocks[p] == LAMP for p in face)
     return m, pins, face, origins
 
 
 def generate(out, rows, pitch):
     out.mkdir(parents=True, exist_ok=True)
     m, pins, face, origins = build(rows, pitch)
+    grid = [face[i : i + 64] for i in range(0, len(face), 64)]
+    m, pins, grid, d = compact(m, pins, grid)
+    face = [p for row in grid for p in row]
     meta = {
-        "revision": 1,
+        "revision": 2,
+        "matriz": coordinates(grid, d),
         "ancho": 32,
         "hileras": rows,
         "paso_z": pitch,
-        "origenes_parejas": origins,
+        "origenes_bancos": [(x, y, z + d) for x, y, z in origins],
         "caja": m.save(out / "VIDEO.schem"),
         "ocupados": len(m.blocks),
         "pines": pins,

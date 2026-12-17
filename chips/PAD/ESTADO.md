@@ -1,30 +1,32 @@
 # 21 · PAD de ocho entradas
 
-**En Java 1.20.4, entrá a `127.0.0.1:25565` y usá `/tp 9349.5 60 10.5`.** Mirá al sur y hacia abajo. Activá **Izquierda**, la primera palanca de la izquierda. Levantá la vista hacia el recuadro bajo RV32. El punto avanza hacia la derecha y vuelve al inicio después de 32 posiciones. Desactivá la palanca para detenerlo. El paso en curso puede terminar. Usá 16 chunks de distancia de renderizado para ver el panel completo.
+**En Java 1.20.4, entrá a `127.0.0.1:25565` y usá `/tp 9861.5 68 10.5`.** Mirá al sur y hacia abajo. Activá **Izquierda**, la primera palanca de la izquierda. Levantá la vista hacia el recuadro bajo RV32. El punto avanza hacia la derecha y vuelve al inicio después de 32 posiciones. Desactivá la palanca para detenerlo. El paso en curso puede terminar. Usá 16 chunks de distancia de renderizado para ver el panel completo.
 
-![Las 2.048 lámparas leídas al abrir la parcela 18](visor.svg)
+![Las 8.192 lámparas leídas al abrir la parcela 19](visor.svg)
+
+El laboratorio usa VIDEO revisión 2 con 64 × 32 píxeles de 2 × 2 lámparas contiguas. La interfaz de PAD se conserva.
 
 ## Dos montajes con el mismo mando
 
-- La [parcela (18,0)](../ROM256/servidor/world/plots/p18,0) conecta el bit 0 de PAD a RUN de un [CLOCK](../CLOCK/ESTADO.md) de demostración. Cada pulso guarda en [VIDEO](../VIDEO/ESTADO.md) una rotación de la palabra 30, en 0x20078. El bit 31 vuelve al 0. Las otras siete palancas tienen testigos independientes. La imagen está cargada por las entradas físicas. El cursor funciona con redstone y su período nominal es de 320 ticks, unos 3,2 segundos a 100 ticks/s.
+- La [parcela (19,0)](../ROM256/servidor/world/plots/p19,0) conecta el bit 0 de PAD a RUN de un [CLOCK](../CLOCK/ESTADO.md) de demostración. Cada pulso guarda en [VIDEO](../VIDEO/ESTADO.md) una rotación de la palabra 30, en 0x20078. El bit 31 vuelve al 0. Las otras siete palancas tienen testigos independientes. La imagen está cargada por las entradas físicas. El cursor funciona con redstone y su período nominal es de 320 ticks, unos 3,2 segundos a 100 ticks/s.
 - El [montaje de bus](integracion.schem) conecta los ocho bits de PAD directamente a [MAP](../MAP/ESTADO.md). En COMMIT de LW, dirección 0x30000, RWORD entrega el mando en los ocho bits bajos y ceros en los otros 24. Este banco permite verificar la lectura antes de conectar el resto de la CPU. La ejecución de `cursor.bin` todavía se prueba en el modelo lógico.
 
 ## Interfaz física · revisión 1
 
 [PAD.schem](PAD.schem) tiene origen local en la esquina mínima (0,0,0). Las palancas BOTONES miran al norte, en Y=1 y Z=0. De izquierda a derecha mirando al sur queda el orden de bits de la tabla. Los repetidores KEYS salen al sur (+Z), en Y=1 y Z=8, con X=14−2i. Los soportes y carteles están incluidos. El paso con un bloque de aire es 16 en X, 4 en Y y 10 en Z. [Coordenadas completas](pines.json)
 
-| Bit | Entrada | Máscara | X local de la palanca | X mundial en la parcela 18 |
+| Bit | Entrada | Máscara | X local de la palanca | X mundial en la parcela 19 |
 |---:|---|---|---:|---:|
-| 0 | Izquierda | 0x01 | 11 | 9353 |
-| 1 | Derecha | 0x02 | 10 | 9352 |
-| 2 | Arriba | 0x04 | 9 | 9351 |
-| 3 | Abajo | 0x08 | 8 | 9350 |
-| 4 | A | 0x10 | 6 | 9348 |
-| 5 | B | 0x20 | 5 | 9347 |
-| 6 | Start | 0x40 | 4 | 9346 |
-| 7 | Select | 0x80 | 3 | 9345 |
+| 0 | Izquierda | 0x01 | 11 | 9865 |
+| 1 | Derecha | 0x02 | 10 | 9864 |
+| 2 | Arriba | 0x04 | 9 | 9863 |
+| 3 | Abajo | 0x08 | 8 | 9862 |
+| 4 | A | 0x10 | 6 | 9860 |
+| 5 | B | 0x20 | 5 | 9859 |
+| 6 | Start | 0x40 | 4 | 9858 |
+| 7 | Select | 0x80 | 3 | 9857 |
 
-Todas las palancas del balcón están en Y=59 y Z=11. Los testigos están en (9356−2i,59,20). El [laboratorio](laboratorio.schem) mide 260 × 146 × 380, ocupa 426.126 bloques y comienza en (9220,8,4). PAD se ubica en (122,50,7), VIDEO en (2,8,180) y CLOCK en (112,2,368). Las bajadas del retorno quedan detrás de la pantalla. El esquema suelto arranca vacío. La parcela se guarda con las ocho palancas del jugador apagadas y el punto en la columna 0 de la fila 15.
+Todas las palancas del balcón están en Y=67 y Z=11. Los testigos están en (9868−2i,67,20). El [laboratorio](laboratorio.schem) mide 260 × 146 × 380, ocupa 985.646 bloques y comienza en (9732,8,4). PAD se ubica en (122,58,7), VIDEO en (2,8,90) y CLOCK en (112,2,368). Las bajadas del retorno quedan detrás de la pantalla. El esquema suelto arranca vacío. La parcela se guarda con las ocho palancas del jugador apagadas y el punto en la columna 0 de la fila 15.
 
 ## Comparación y verificación
 
@@ -63,8 +65,8 @@ for modo in normal redpiler; do
   python3 "$dir/cursor.py" "$motor" "$modo"
 done
 python3 "$dir/probar_panel.py" "$motor" redpiler
-python3 "$dir/probar_panel.py" "$motor" normal --guardar "$tmp/p18,0"
-python3 "$dir/probar_panel.py" "$motor" normal --leer "$tmp/p18,0"
+python3 "$dir/probar_panel.py" "$motor" normal --guardar "$tmp/p19,0"
+python3 "$dir/probar_panel.py" "$motor" normal --leer "$tmp/p19,0"
 ```
 
 Sigue [22 · DEBUG](../../fichas/22-DEBUG.md). Empezar por STEP, RUN y RESET sobre la placa de [CTRL](../CTRL/ESTADO.md). Verificar el arranque y la parada con la ROM de diagnóstico.

@@ -4,7 +4,9 @@ import argparse
 import json
 from pathlib import Path
 
-from verificar import HERE, Bench
+from verificar import HERE, Bench  # isort: split
+
+from TILE.pruebas_frente import lamps, preview
 
 FONT = [
     "####.  #...#  ####.  .###.",
@@ -20,38 +22,6 @@ FONT = [
 
 def image():
     return [sum((ch == "#") << i for i, ch in enumerate(s.center(32))) for s in FONT]
-
-
-def preview(points, word):
-    """Vista frontal a escala de las lámparas leídas al abrir la parcela."""
-    svg = [
-        """<svg xmlns="http://www.w3.org/2000/svg" width="1056" height="336" viewBox="0 0 1056 336">
-<title>Parcela 16 · Lectura de las 256 lámparas</title>
-<defs>
- <pattern id="off" patternTransform="translate(-8 0)" width="32" height="32" patternUnits="userSpaceOnUse">
-  <rect x="0" y="0" width="8" height="8" fill="#533831"/>
- </pattern>
- <radialGradient id="light"><stop stop-color="#ffc257" stop-opacity=".7"/><stop offset="1" stop-color="#ff8424" stop-opacity="0"/></radialGradient>
- <g id="on"><circle r="19" fill="url(#light)"/><rect x="-4" y="-4" width="8" height="8" fill="#ffedab"/></g>
-</defs>
-<path fill="#0e1622" d="M0 0H1056V336H0Z"/>
-<rect width="1056" height="288" fill="#23828d"/>
-<rect x="8" y="8" width="1040" height="272" fill="#4b5059"/>
-<rect x="16" y="16" width="1024" height="256" fill="#101015"/>
-<path d="M520 0h16v8h-16zM520 280h16v8h-16z" fill="#ffcd43"/>
-<rect x="16" y="16" width="1024" height="256" fill="url(#off)"/>"""
-    ]
-    for i, (x, y, _) in enumerate(points):
-        if word >> i & 1:
-            svg.append(
-                f'<use href="#on" x="{(131 - x) * 8 + 4}" y="{(45 - y) * 8 + 4}"/>'
-            )
-    svg.append("""<g fill="#dbe7f4" font-family="DejaVu Sans, sans-serif" font-size="16">
-<text x="24" y="319">Panel A · bits 0 a 15</text>
-<text x="528" y="319" text-anchor="middle" fill="#ffcd43">↑ 15 y 16</text>
-<text x="1032" y="319" text-anchor="end">Panel B · bits 16 a 31</text>
-</g></svg>""")
-    (HERE / "visor.svg").write_text("\n".join(svg) + "\n")
 
 
 def run(motor, mode, save=None, read=None):
@@ -102,7 +72,7 @@ def run(motor, mode, save=None, read=None):
                 t.state[k, i] = (val >> i) & 1
             t.sample(t.pins[k], k, val)
     check(7, "precarga")
-    t.sample(t.probes["PIX"], "visor", None)
+    t.sample(lamps(t.probes["PIX"]), "visor", None)
     base = rows[7]
     assert not base & (3 << 15)
     for i in (1, 3, 2, 0):
@@ -119,8 +89,8 @@ def run(motor, mode, save=None, read=None):
         check(row, "lectura")
     traces = t.run()
     if read:
-        preview(t.probes["PIX"], traces["visor"][0])
-    print(mode, save or read or "esquema", "256 lámparas y 32 retornos correctos")
+        preview(HERE, lamps(t.probes["PIX"]), traces["visor"][0])
+    print(mode, save or read or "esquema", "1.024 lámparas y 32 retornos correctos")
 
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from ADD.verificar import Bench
+from TILE.pruebas_frente import Bench
 
 WAIT = 224
 ALL = 0xFFFFFFFF
