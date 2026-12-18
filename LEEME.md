@@ -1,6 +1,8 @@
 # Computadora RISC-V de 32 bits para Minecraft
 
-**La ficha siguiente es 22 · DEBUG.** [Informe de traspaso, estado de los módulos y plan de ensamblado](ESTADO-PROYECTO.md)
+**Las 22 fichas están terminadas. Sigue el ensamblado con RAM.** [Informe de traspaso, estado de los módulos y plan de ensamblado](ESTADO-PROYECTO.md)
+
+**Ejecutá el diagnóstico en la CPU.** Iniciá el servidor local con `chips/ROM256/servidor/iniciar.sh`. En Java 1.20.4 entrá a `127.0.0.1:25565`, usá `/tp 11562.5 17 6.5` y mirá al sur y abajo. Pulsá STEP cinco veces a intervalos de ocho segundos. ADDI escribe 42 en x1 y EBREAK detiene la CPU en PC=4. [Panel DEBUG, reinicio y pruebas de la CPU](chips/DEBUG/ESTADO.md)
 
 **Probá el mando y la pantalla continua de 64 × 32 píxeles.** Entrá con Java 1.20.4 a `127.0.0.1:25565` y usá `/tp 9861.5 68 10.5`. Mirá al sur y hacia abajo. Activá la primera palanca de la izquierda y mirá el punto bajo RV32. Desactivala para detenerlo. [Mando de ocho entradas y pruebas con MAP](chips/PAD/ESTADO.md) · [Vista de la pantalla](chips/PAD/visor.svg) · [VIDEO y sus pines](chips/VIDEO/ESTADO.md) · [Vista de las lámparas](chips/VIDEO/visor.svg) · [Pantalla de 32 × 8](chips/TILE/ESTADO.md) · [RAM de 8 KiB y mediciones](chips/RAM/ESTADO.md) · [Plano de la placa](chips/RAM/plano.svg) · [ROM de 16 KiB y cambio de programa](chips/ROM/ESTADO.md) · [MAP y prueba de escritura en RAM](chips/MAP/ESTADO.md) · [LANE con RAM64](chips/LANE/ESTADO.md) · [CTRL con fases automáticas y diagnóstico](chips/CTRL/ESTADO.md) · [CLOCK con paso manual y marcha continua](chips/CLOCK/ESTADO.md) · [EX en 32 carriles paralelos](chips/EX/ESTADO.md) · [Antes y después](chips/EX/comparacion.png)
 
@@ -24,4 +26,4 @@ python3 referencia/ejecutar.py software/cursor.bin --perfil inicio --ciclos 130 
 python3 referencia/ejecutar.py pruebas/diagnostico.bin --perfil inicio --ciclos 12 --pantalla diagnostico.pbm
 ```
 
-El cursor lee TECLAS[0] y avanza por los primeros 32 píxeles. El diagnóstico contiene ADDI x1,x0,42 y EBREAK. Son pruebas lógicas; en un mundo se verificarán de nuevo con las piezas que diseñe Codex. El perfil juegos para la gráfica usa el script software/compilar.sh, que requiere una toolchain GCC bare metal con RV32I/ILP32.
+El cursor lee TECLAS[0] y avanza por los primeros 32 píxeles. El diagnóstico contiene ADDI x1,x0,42 y EBREAK. Los comandos de esta sección usan el simulador lógico. El diagnóstico también se ejecutó en la parcela 22. El cursor todavía requiere conectar físicamente los periféricos a la CPU. El perfil juegos para la gráfica usa el script software/compilar.sh, que requiere una toolchain GCC bare metal con RV32I/ILP32.
