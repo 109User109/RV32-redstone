@@ -1,0 +1,22 @@
+{
+  "grafica_filas.bin": {
+    "bytes": 640,
+    "pc": 424,
+    "arranque": 80,
+    "primero": 69,
+    "subir": 71,
+    "mantener": 3,
+    "bajar": 69,
+    "ram_utilizada": 52
+  },
+  "grafica.bin": {
+    "bytes": 328,
+    "pc": 160,
+    "arranque": 31,
+    "primero": 975,
+    "subir": 975,
+    "mantener": 3,
+    "bajar": 975,
+    "ram_utilizada": 16
+  }
+}

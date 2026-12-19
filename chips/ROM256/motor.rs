@@ -194,7 +194,19 @@ fn main() {
     let mut args = env::args().skip(1);
     let path = args.next().expect("ruta .schem");
     let mode = args.next().unwrap();
-    if mode == "lectura" {
+    // Cambiar solo la cadencia de una copia. Las parcelas de juego se conservan.
+    if mode == "ritmo" {
+        use mchprs_save_data::plot_data::{PlotData, Tps};
+        let dest = args.next().expect("parcela de destino");
+        let rtps: u32 = args.next().expect("ticks por segundo").parse().unwrap();
+        assert!(rtps > 0 && rtps <= 1_000_000_000);
+        assert!(!Path::new(&dest).exists(), "el plot de destino ya existe");
+        let mut data = PlotData::load_from_file(&path).expect("abrir parcela");
+        data.tps = Tps::Limited(rtps);
+        data.save_to_file(dest).expect("guardar copia");
+        return;
+    }
+    if mode == "lectura" || mode == "lectura-rp" {
         use mchprs_save_data::plot_data::PlotData;
         let data = PlotData::load_from_file(&path).expect("abrir parcela");
         assert!(data.pending_ticks.is_empty());
@@ -212,7 +224,18 @@ fn main() {
         };
         let mut coordinate = || args.next().unwrap().parse().unwrap();
         let offset = BlockPos::new(coordinate(), coordinate(), coordinate());
-        commands(&mut world, &mut Compiler::default(), false, &path, offset);
+        let compiled = mode == "lectura-rp";
+        let mut rp = Compiler::default();
+        if compiled {
+            rp.compile(
+                &world,
+                (BlockPos::zero(), BlockPos::new(511, 383, 511)),
+                CompilerOptions::default(),
+                Vec::new(),
+                Default::default(),
+            );
+        }
+        commands(&mut world, &mut rp, compiled, &path, offset);
         return;
     }
     let single = mode == "solo";

@@ -29,7 +29,7 @@ El archivo CONEXIONES.csv da origen, destino, ancho y condición para cada pin d
 | VRAM | 0x00020000..0x000200FF | Cargas y tiendas como memoria, little-endian |
 | Mando | 0x00030000 | Solo LW en la base. Resultado = 24 bits cero + KEYS[7:0] |
 
-Con un banco, ROM termina en 0x3FF y RAM en 0x100FF. Una dirección fuera de lo instalado falla antes de truncar a AW. La pila inicial es base RAM + capacidad, 0x12000 para juegos. El script de compilación incluido usa el perfil juegos. Para C en inicio se debe adaptar el linker, incluida la reserva de pila; los demos de máquina suministrados prescinden de pila.
+Con un banco, ROM termina en 0x3FF y RAM en 0x100FF. Una dirección fuera de lo instalado falla antes de truncar a AW. La pila inicial es base RAM + capacidad, 0x12000 para juegos. El script `software/compilar.sh` usa el perfil juegos. Para C en inicio, `software/compilar-inicio.sh` define `__inicio` al enlazar, con pila inicial en 0x10100 y 128 bytes de reserva. Los demos de máquina suministrados prescinden de pila.
 
 ## Tabla de ISA para DEC y EX
 
