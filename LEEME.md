@@ -1,6 +1,8 @@
 # Computadora RISC-V de 32 bits para Minecraft
 
-**Las 22 fichas están terminadas. La CPU ya tiene RAM.** [Informe de traspaso, estado de los módulos y plan de ensamblado](ESTADO-PROYECTO.md)
+**La CPU del perfil inicio ya controla la pantalla y lee el mando.** [Informe de traspaso, estado de los módulos y plan de ensamblado](ESTADO-PROYECTO.md)
+
+**Mové el cursor con la CPU en la parcela 24.** Ejecutá `chips/ROM256/servidor/iniciar.sh`, entrá con Java 1.20.4 a `127.0.0.1:25565` y usá `/tp 12544 79 9.5`. Mirá al sur. El primer píxel está encendido arriba a la izquierda. Activá Izquierda y después RUN. Cada avance tarda unos tres minutos a 100 ticks por segundo. Podés acelerar solo esa parcela con `/rtps 1000` y volver con `/rtps 100`. [Placa completa, controles y pruebas](chips/SISTEMA/ESTADO.md)
 
 **Probá la CPU con memoria.** Usá `/tp 12074.5 113 6.5` y mirá al sur y abajo. Activá RUN y apagalo en HALT. El programa escribe 42 en RAM, lo recupera y suma uno. Las lámparas DATO muestran 43. [Placa y pruebas](chips/CPU/ESTADO.md)
 
@@ -28,4 +30,4 @@ python3 referencia/ejecutar.py software/cursor.bin --perfil inicio --ciclos 130 
 python3 referencia/ejecutar.py pruebas/diagnostico.bin --perfil inicio --ciclos 12 --pantalla diagnostico.pbm
 ```
 
-El cursor lee TECLAS[0] y avanza por los primeros 32 píxeles. El diagnóstico contiene ADDI x1,x0,42 y EBREAK. Los comandos de esta sección usan el simulador lógico. El diagnóstico también se ejecutó en la parcela 22. El cursor todavía requiere conectar físicamente los periféricos a la CPU. El perfil juegos para la gráfica usa el script software/compilar.sh, que requiere una toolchain GCC bare metal con RV32I/ILP32.
+El cursor lee TECLAS[0] y avanza por los primeros 32 píxeles. El diagnóstico contiene ADDI x1,x0,42 y EBREAK. Los comandos de esta sección usan el simulador lógico. El diagnóstico también se ejecutó en la parcela 22. La parcela 24 ejecuta el mismo cursor en redstone con el mando y los 16 paneles conectados. El perfil juegos para la gráfica usa el script software/compilar.sh, que requiere una toolchain GCC bare metal con RV32I/ILP32.
