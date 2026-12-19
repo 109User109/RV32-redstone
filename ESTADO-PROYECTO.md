@@ -1,6 +1,8 @@
-# Traspaso del proyecto RV32 de redstone · 18 de diciembre de 2026
+# Traspaso del proyecto RV32 de redstone · 19 de diciembre de 2026
 
-**Están terminadas las fichas 01 a 22. El próximo paso es conectar la CPU con la memoria de datos.** La placa de diagnóstico ejecuta programas desde 1 KiB de ROM con reloj común y escribe resultados en RF. La placa de memoria con 16 KiB de ROM y 8 KiB de RAM sigue separada. La regresión lógica pasó 231 vectores de instrucción, además de arranque, píxeles, reset y límite de ROM.
+**La CPU ya escribe y lee la RAM.** La placa del perfil inicio reúne los módulos de ejecución con 1 KiB de ROM y 256 bytes de RAM. El siguiente paso es integrar los periféricos. La placa de memoria de 16 KiB de ROM y 8 KiB de RAM sigue separada.
+
+**CPU con memoria en `/tp 12074.5 113 6.5`**, mirando al sur y abajo. Activá RUN y apagalo en HALT. En 17 pulsos el programa guarda 42, lo lee y suma uno. DATO muestra 43 y la RAM conserva 42. [Montaje y pruebas](chips/CPU/ESTADO.md)
 
 **CPU y DEBUG en `/tp 11562.5 17 6.5`**, mirando al sur y abajo. Con RUN y RESET apagados, pulsá STEP cinco veces dejando ocho segundos entre pulsos. ADDI guarda 42 en x1 y EBREAK deja PC=4, HALT=1 y CAUSE=3. Para reiniciar, activá RESET, esperá dos segundos, pulsá STEP, esperá ocho segundos y bajá RESET. [Montaje, ensayos y coordenadas](chips/DEBUG/ESTADO.md)
 
@@ -27,7 +29,7 @@ La rama del proyecto es `main`. Todos los comandos de estos informes parten del 
 ## Qué abrir al retomar
 
 1. [AGENTS.md](AGENTS.md) define las entregas por módulo. [Contrato de la placa](placa/CONTRATO.md) fija la ISA RV32I, las fases, las señales activas y el mapa de direcciones.
-2. [DEBUG](chips/DEBUG/ESTADO.md) y [generador de la CPU](chips/DEBUG/generar.py), [MAP](chips/MAP/ESTADO.md), [LANE](chips/LANE/ESTADO.md) y [RAM](chips/RAM/ESTADO.md) para preparar el camino de datos con un solo CTRL.
+2. [CPU con memoria](chips/CPU/ESTADO.md), [DEBUG](chips/DEBUG/ESTADO.md) y [generador de la CPU](chips/DEBUG/generar.py), [MAP](chips/MAP/ESTADO.md), [LANE](chips/LANE/ESTADO.md) y [RAM](chips/RAM/ESTADO.md) para preparar el camino de datos con un solo CTRL.
 3. [CONEXIONES.csv](placa/CONEXIONES.csv) indica de dónde sale cada señal. Las coordenadas se toman de los `pines.json` de la revisión elegida. Cada índice es el número del bit, empezando en cero. [MONTAJE.md](placa/MONTAJE.md) define el orden de integración y de pruebas.
 
 ## Qué funciona hoy
@@ -49,24 +51,24 @@ La rama del proyecto es `main`. Todos los comandos de estos informes parten del 
 | 20 | VIDEO de 64 × 32 con 256 bytes de VRAM | 16 paneles físicos y 8.192 lámparas contiguas. 632 estados y 283 flancos por motor con lectura y escritura por byte. La conexión física a MAP sigue pendiente. |
 | 21 | PAD de ocho entradas | Las 256 combinaciones se probaron directamente y con MAP. El visor usa CLOCK y VIDEO para recorrer las 32 posiciones. El modelo ejecutó cursor.bin con 37 lecturas físicas. |
 | 22 | DEBUG y CPU con ROM256 | Diagnóstico manual y continuo, 70 casos de cableado y un segundo programa con siete retiros y EBREAK en ambos motores. |
+| Ensamblado | CPU con memoria | SW y LW consecutivos, escrituras parciales, límites, faltas, RESET y lectura de ROM como datos. |
 
 Las parcelas contienen demostraciones que pueden jugarse por separado. Para ensamblar, partir de la pieza sin mandos del módulo y aplicar origen y rotación de cada instancia. En el banco de EX ya están colocados RF e IMM. Sus 96 enlaces bit a bit pueden reutilizarse. Las lámparas y palancas de `ensayo.schem`, `integracion.schem` y `laboratorio.schem` son cargas de prueba.
 
-## Próxima sesión · Ensamblado con RAM
+## Próxima sesión · Periféricos
 
-1. Repetir la prueba de [DEBUG](chips/DEBUG/ESTADO.md) y conservar la parcela (22,0). Partir de su generador para una nueva placa. El primer objetivo es un perfil inicio con ROM256 y RAM64. La placa actual ya cierra RF → EX → STATE → RF y lleva las 32 líneas de IR a DEC e IMM. Reemplazar la dirección directa PC[9:2] de ROM256 por la de MAP y los permisos de ensayo por FETCH_OK, ALIGN_ERR y MAP_ERR. Conectar PH, OP, F3, PC, TMP, SD y ROM.Q según [CONEXIONES.csv](placa/CONEXIONES.csv).
-2. Conectar LANE y RAM64. Insertar en el retorno TMP → RF.WD el selector de LANE.LD para LOAD. Usar un solo CTRL y CLOCK. Las ramas actuales de DEBUG tardan 25 ticks desde CLK hasta los pines y las de la placa de memoria 35. Medir de nuevo la simultaneidad y los 24 ticks de estabilidad de STATE a cada lado del flanco. Probar primero SW y LW consecutivos, después SB, SH, extensiones, límites, desalineación y RESET durante COMMIT. Repetir el diagnóstico original y el programa de saltos.
-3. Para VIDEO, reservar la cara Z=250 del [módulo sin mandos](chips/VIDEO/VIDEO.schem). En la [placa de memoria](chips/RAM/pines.json) MAP.VID_Q aún tiene palancas. Conectar Q a esa entrada, MAP.ADDR[7:2] a AW, LANE.WD y LANE.BE, además de CLK y CTRL.STORE AND MAP.VID_SEL. En el [ensayo de PAD con MAP](chips/PAD/ESTADO.md) las ocho pistas llegan sin cruces. En la placa de memoria, sustituir las palancas de MAP.KEYS por ese bus y medir el recorrido desde el balcón.
+1. Partir de [CPU](chips/CPU/generar.py) con el retorno de lectura integrado. La parcela 23 usa 768 ticks por período y el reloj tarda 67 ticks hasta los cuatro receptores.
+2. Enchufar [PAD](chips/PAD/ESTADO.md) y [VIDEO](chips/VIDEO/ESTADO.md) a MAP. VIDEO recibe AW, WD, BE, STORE AND VID_SEL y el mismo CLK. Volver a medir las cinco ramas. Probar datos en ambos sentidos y el cursor con `software/cursor.bin`.
+
 ## Qué sigue después
 
 | Orden del plan | Trabajo y prueba de cierre |
 |---|---|
-| CPU con memoria | Completar el perfil inicio con MAP, LANE y un banco de RAM. Validar el retorno de LOAD y las escrituras parciales. |
 | Periféricos y ampliación | Unir VIDEO y PAD al mapa de memoria de la CPU. Ejecutar `software/cursor.bin` y ampliar a los bancos del perfil juegos para ejecutar la gráfica en C. |
 | Medición final | Documentar posiciones, cruces y distancias de la placa. Comprobar con el motor normal y Redpiler, medir el recorrido más lento, el período estable, instrucciones retiradas por segundo y tiempo de un cuadro. |
 
 ## Mundo y reproducción
 
-Minecraft Java **1.20.4**, MCHPRS **0.5.2**, servidor local **127.0.0.1:25565**. La CPU con DEBUG ocupa (22,0). Los nuevos visores de PAD, VIDEO y TILE ocupan (19,0), (20,0) y (21,0). Los anteriores siguen en (18,0), (17,0) y (16,0). La placa de 16 KiB de ROM y 8 KiB de RAM ocupa (15,0), el panel de ROM ocupa (14,0), el primer montaje de MAP con CTRL ocupa (13,0), LANE con RAM64 ocupa (12,0) y el controlador automático ocupa (11,0). Con EX revisión 3, CLOCK ocupa (8,0), EX manual (9,0) y STATE manual (10,0). Los contadores siguen en (7,0). Los paneles de la revisión 2 se conservan en (4,0), (5,0) y (6,0). El original sigue en (2,0) y los cruces de muestra en (3,0). Para volver a levantar el mundo después de reiniciar la máquina, ejecutar `chips/ROM256/servidor/iniciar.sh` desde la raíz. Revisar `git status` antes de operar sobre el mundo: los archivos de otras parcelas pueden contener cambios del jugador. Para repetir un pegado, elegir espacio libre.
+Minecraft Java **1.20.4**, MCHPRS **0.5.2**, servidor local **127.0.0.1:25565**. La CPU con memoria ocupa (23,0). La CPU con DEBUG ocupa (22,0). Los nuevos visores de PAD, VIDEO y TILE ocupan (19,0), (20,0) y (21,0). Los anteriores siguen en (18,0), (17,0) y (16,0). La placa de 16 KiB de ROM y 8 KiB de RAM ocupa (15,0), el panel de ROM ocupa (14,0), el primer montaje de MAP con CTRL ocupa (13,0), LANE con RAM64 ocupa (12,0) y el controlador automático ocupa (11,0). Con EX revisión 3, CLOCK ocupa (8,0), EX manual (9,0) y STATE manual (10,0). Los contadores siguen en (7,0). Los paneles de la revisión 2 se conservan en (4,0), (5,0) y (6,0). El original sigue en (2,0) y los cruces de muestra en (3,0). Para volver a levantar el mundo después de reiniciar la máquina, ejecutar `chips/ROM256/servidor/iniciar.sh` desde la raíz. Revisar `git status` antes de operar sobre el mundo: los archivos de otras parcelas pueden contener cambios del jugador. Para repetir un pegado, elegir espacio libre.
 
 El informe de EX contiene los comandos de generación y de prueba de las dos variantes. La regresión lógica general se ejecuta con `python3 pruebas/logica.py`. Los resultados de los esquemas físicos y los del simulador se registran por separado. [Informe de EX y acceso al panel](chips/EX/ESTADO.md)

@@ -1,6 +1,8 @@
 # Computadora RISC-V de 32 bits para Minecraft
 
-**Las 22 fichas están terminadas. Sigue el ensamblado con RAM.** [Informe de traspaso, estado de los módulos y plan de ensamblado](ESTADO-PROYECTO.md)
+**Las 22 fichas están terminadas. La CPU ya tiene RAM.** [Informe de traspaso, estado de los módulos y plan de ensamblado](ESTADO-PROYECTO.md)
+
+**Probá la CPU con memoria.** Usá `/tp 12074.5 113 6.5` y mirá al sur y abajo. Activá RUN y apagalo en HALT. El programa escribe 42 en RAM, lo recupera y suma uno. Las lámparas DATO muestran 43. [Placa y pruebas](chips/CPU/ESTADO.md)
 
 **Ejecutá el diagnóstico en la CPU.** Iniciá el servidor local con `chips/ROM256/servidor/iniciar.sh`. En Java 1.20.4 entrá a `127.0.0.1:25565`, usá `/tp 11562.5 17 6.5` y mirá al sur y abajo. Pulsá STEP cinco veces a intervalos de ocho segundos. ADDI escribe 42 en x1 y EBREAK detiene la CPU en PC=4. [Panel DEBUG, reinicio y pruebas de la CPU](chips/DEBUG/ESTADO.md)
 

@@ -126,7 +126,7 @@ def data(m, banks, rom, storage):
         m.rep(x, y, z - 1, "north")
 
 
-def address(m, banks, p, aw, ram_aw):
+def address(m, banks, p, aw, ram_aw, *, externo=False):
     a, c, l = [banks[k] for k in ("MAP", "CTRL", "LANE")]
     if len(ram_aw) > len(aw):
         raise ValueError(
@@ -136,9 +136,12 @@ def address(m, banks, p, aw, ram_aw):
     for i, (x, y, _) in enumerate(a["OP"] + a["F3"] + a["ADDR"][: 2 + len(aw)]):
         z = -10 - 2 * i
         if i < 7:
-            m.on(x, y, -5, LEVER)
-            p["OP" if i < 4 else "F3"].append((x, y, -5))
+            if not externo:
+                m.on(x, y, -5, LEVER)
+                p["OP" if i < 4 else "F3"].append((x, y, -5))
             column(m, x, y, -4, -1)
+            if externo and i < 4:
+                continue
         else:
             column(m, x, y, -1, -5)
         drop(m, x, 18, -6, y)
