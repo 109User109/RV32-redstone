@@ -1,8 +1,8 @@
 # Traspaso del proyecto RV32 de redstone · 19 de diciembre de 2026
 
-**La CPU ya ejecuta la gráfica en C.** La parcela 25 usa la versión por filas con 640 bytes de ROM y 64 de pila. El laboratorio conserva el programa original. Ambos pasaron la comparación de las 8.192 lámparas con la fórmula al subir, mantener y bajar la curva. La ampliación a 16 KiB de ROM y 8 KiB de RAM sigue pendiente.
+**Snake en la parcela 25.** La ROM de 940 bytes usa la misma placa que la [gráfica en C](chips/GRAFICA/ESTADO.md). Se comprobaron 33 cuadros de 8.192 lámparas en Redpiler y en modo de entradas y salidas. La ampliación a 16 KiB de ROM y 8 KiB de RAM sigue pendiente.
 
-**Parábola en `/tp 13056 79 9.5`**, mirando al sur. Usá `/rp c` dentro de la parcela, esperá la compilación y activá RUN. Izquierda mueve el dibujo cuatro filas. A 20.000 ticks efectivos por segundo cada cambio tarda unos nueve segundos. [Informe, vistas y pruebas](chips/GRAFICA/ESTADO.md)
+**Jugá en `/tp 13056 79 9.5`**, mirando al sur. Si está detenido, ejecutá `/rp compile --io-only`. Con **Running** e **io only** visibles, usá `/rtps 50000` y activá RUN. Cada cambio de palanca de dirección indica un giro. A reinicia. [Programa, controles y pruebas](chips/SNAKE/ESTADO.md)
 
 **Cursor en `/tp 12544 79 9.5`**, mirando al sur. Activá Izquierda y RUN. El punto se mueve por la mitad izquierda de la primera fila. A 100 ticks por segundo tarda unos tres minutos por avance. [Controles, pines y pruebas físicas](chips/SISTEMA/ESTADO.md)
 
@@ -57,7 +57,8 @@ La rama del proyecto es `main`. Todos los comandos de estos informes parten del 
 | 22 | DEBUG y CPU con ROM256 | Diagnóstico manual y continuo, 70 casos de cableado y un segundo programa con siete retiros y EBREAK en ambos motores. |
 | Ensamblado | CPU con memoria | SW y LW consecutivos, escrituras parciales, límites, faltas, RESET y lectura de ROM como datos. |
 | Perfil inicio | CPU, PAD y VIDEO | Cinco entradas de reloj sincronizadas. Cursor, acceso parcial al último byte de vídeo, cruces de panel y aislamiento entre RAM y VRAM. |
-| Gráfica | C compilado a RV32I | Dos ROM probadas en Redpiler. La versión por filas tarda 71 instrucciones al subir y 69 al bajar. La parcela 25 se guardó en pausa con el primer dibujo completo. |
+| Gráfica | C compilado a RV32I | Dos ROM probadas en Redpiler. La versión por filas tarda 71 instrucciones al subir y 69 al bajar. La versión anterior de la parcela 25 está en `a89715f`. |
+| Snake | RV32I | 29 instrucciones por paso recto. Parcela 25 en pausa en el primer cuadro. |
 
 Las parcelas contienen demostraciones que pueden jugarse por separado. Para ensamblar, partir de la pieza sin mandos del módulo y aplicar origen y rotación de cada instancia. En el banco de EX ya están colocados RF e IMM. Sus 96 enlaces bit a bit pueden reutilizarse. Las lámparas y palancas de `ensayo.schem`, `integracion.schem` y `laboratorio.schem` son cargas de prueba.
 

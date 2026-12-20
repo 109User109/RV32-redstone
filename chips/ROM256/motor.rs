@@ -206,7 +206,7 @@ fn main() {
         data.save_to_file(dest).expect("guardar copia");
         return;
     }
-    if mode == "lectura" || mode == "lectura-rp" {
+    if matches!(mode.as_str(), "lectura" | "lectura-rp" | "lectura-io") {
         use mchprs_save_data::plot_data::PlotData;
         let data = PlotData::load_from_file(&path).expect("abrir parcela");
         assert!(data.pending_ticks.is_empty());
@@ -224,13 +224,16 @@ fn main() {
         };
         let mut coordinate = || args.next().unwrap().parse().unwrap();
         let offset = BlockPos::new(coordinate(), coordinate(), coordinate());
-        let compiled = mode == "lectura-rp";
+        let compiled = mode != "lectura";
         let mut rp = Compiler::default();
         if compiled {
             rp.compile(
                 &world,
                 (BlockPos::zero(), BlockPos::new(511, 383, 511)),
-                CompilerOptions::default(),
+                CompilerOptions {
+                    io_only: mode == "lectura-io",
+                    ..Default::default()
+                },
                 Vec::new(),
                 Default::default(),
             );
@@ -239,7 +242,7 @@ fn main() {
         return;
     }
     let single = mode == "solo";
-    let compiled = single || mode == "redpiler";
+    let compiled = single || mode == "redpiler" || mode == "precarga-rp";
     let cb = load_schematic(Path::new(&path)).expect("leer Sponge");
     let [x, y, z] = [cb.size_x, cb.size_y, cb.size_z].map(|n| n as i32);
     let x = x + i32::from(single);
@@ -289,7 +292,11 @@ fn main() {
             }
         }
     }
-    for _ in 0..if mode == "parcela" { 1800 } else { 256 } {
+    for _ in 0..if mode == "parcela" || mode == "precarga-rp" {
+        1800
+    } else {
+        256
+    } {
         tick(&mut world);
     }
     // En precarga, aplicar primero los mandos de prueba y guardar sólo al final.
@@ -297,7 +304,7 @@ fn main() {
     if let Some(destination) = args.next() {
         let mut coordinate = || args.next().unwrap().parse().unwrap();
         let offset = BlockPos::new(coordinate(), coordinate(), coordinate());
-        if mode == "precarga" {
+        if mode == "precarga" || mode == "precarga-rp" {
             after = Some((offset, destination));
         } else {
             snapshot(
@@ -309,17 +316,29 @@ fn main() {
             );
         }
     }
+    if mode == "precarga-rp" {
+        assert!(world.inner.to_be_ticked.is_empty());
+    }
     if compiled {
         rp.compile(
             &world,
             (origin, end),
-            CompilerOptions::default(),
+            CompilerOptions {
+                update: mode == "precarga-rp",
+                ..Default::default()
+            },
             world.inner.to_be_ticked.clone(),
             Default::default(),
         );
     }
     commands(&mut world, &mut rp, compiled, &path, BlockPos::zero());
     if let Some((offset, destination)) = after {
+        if compiled {
+            rp.reset(&mut world, (origin, end));
+            for _ in 0..1800 {
+                tick(&mut world);
+            }
+        }
         snapshot(&world.inner, [x, y, z], offset, &destination, false);
     }
 }

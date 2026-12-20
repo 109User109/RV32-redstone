@@ -1,21 +1,23 @@
 # Parábola en C · Parcela 25
 
+> La parcela 25 actual contiene [Snake](../SNAKE/ESTADO.md). Este informe corresponde al commit `a89715f`. Para la gráfica usá `/rp compile --io-only` antes de acelerar.
+
 **La CPU de redstone ejecuta código C compilado a RV32I.** La palanca Izquierda mueve la curva cuatro filas. El programa lee el mando, escribe en la memoria de vídeo y deja de dibujar mientras el bit 0 conserve su valor.
 
 | Izquierda apagada | Izquierda encendida |
 |---|---|
 | ![Curva al abrir la parcela](visor.svg) | ![Curva cuatro filas más arriba](arriba.svg) |
 
-Las vistas se generaron leyendo las 8.192 lámparas de una copia de la [parcela 25](../ROM256/servidor/world/plots/p25,0) con Redpiler. Cada píxel de la pantalla de 64 × 32 ocupa 2 × 2 lámparas contiguas.
+Las vistas se generaron leyendo las 8.192 lámparas de una copia de la [parcela 25 original](https://github.com/109User109/RV32-redstone/blob/a89715f/chips/ROM256/servidor/world/plots/p25,0) con Redpiler. Cada píxel de la pantalla de 64 × 32 ocupa 2 × 2 lámparas contiguas.
 
 ## Probar la gráfica
 
 1. Con Minecraft Java 1.20.4 entrá a `127.0.0.1:25565`. Si el servidor local está apagado, ejecutá `chips/ROM256/servidor/iniciar.sh` desde la raíz.
 2. Usá **`/tp 13056 79 9.5`** y mirá al sur. La gráfica ya está dibujada. Si no ves el frente completo, probá con 16 chunks de renderizado.
-3. Ejecutá **`/rp c`** dentro de la parcela y esperá a que termine la compilación. Activá **RUN** en (13058,79,12) y **Izquierda** en (13053,79,12). Apagá Izquierda para que la curva baje.
+3. Ejecutá **`/rp compile --io-only`** dentro de la parcela y esperá a que termine la compilación. Activá **RUN** en (13058,79,12) y **Izquierda** en (13053,79,12). Apagá Izquierda para que la curva baje.
 4. Dejá que termine de redibujar antes de apagar RUN. El programa actualiza la pantalla por filas. Si pausás a mitad del dibujo, volvé a activar RUN para completarlo.
 
-Solo esta parcela se preparó con un límite de 20.000 ticks de redstone por segundo. Si el servidor sostiene esa velocidad, el cambio tarda unos nueve segundos, más hasta 0,39 s para leer el mando. Con el motor normal puede tardar varios minutos. Consultá el ritmo efectivo con `/rtps`. Para depurar, bajá RUN, usá `/rtps 100` y `/rp r` y andá a `/tp 13099 297 6.5` para acceder a STEP y RESET. Para recuperar el ritmo de la demo, usá `/rp c` y `/rtps 20000`.
+Solo esta parcela se preparó con un límite de 20.000 ticks de redstone por segundo. Si el servidor sostiene esa velocidad, el cambio tarda unos nueve segundos, más hasta 0,39 s para leer el mando. Con el motor normal puede tardar varios minutos. Consultá el ritmo efectivo con `/rtps`. Para depurar, bajá RUN, usá `/rtps 100` y `/rp r` y andá a `/tp 13099 297 6.5` para acceder a STEP y RESET. Para recuperar el ritmo de la demo, usá `/rp compile --io-only` y `/rtps 20000`.
 
 ## Dos programas en el mismo circuito
 

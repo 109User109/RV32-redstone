@@ -1,10 +1,10 @@
 # Computadora RISC-V de 32 bits para Minecraft
 
-**La computadora de redstone ya ejecuta una gráfica escrita en C.** [Informe de traspaso, estado de los módulos y plan de ensamblado](ESTADO-PROYECTO.md)
+**Snake está en la ROM de la parcela 25.** [Informe de traspaso y plan de ensamblado](ESTADO-PROYECTO.md)
 
-**Probá la parábola en la parcela 25.** Ejecutá `chips/ROM256/servidor/iniciar.sh` desde la raíz, entrá con Java 1.20.4 a `127.0.0.1:25565` y usá `/tp 13056 79 9.5`. Mirá al sur. Ejecutá `/rp c` y esperá a que termine. Activá RUN y usá Izquierda para subir o bajar la curva. A 20.000 ticks efectivos por segundo el cambio tarda unos nueve segundos. [Programa, pruebas y mediciones](chips/GRAFICA/ESTADO.md)
+Entrá con Java 1.20.4 a `127.0.0.1:25565`, usá `/tp 13056 79 9.5` y mirá al sur. Si el servidor está apagado, ejecutá `chips/ROM256/servidor/iniciar.sh`. Si Redpiler está detenido, ejecutá `/rp compile --io-only`. Cuando indique **Running** e **io only**, usá `/rtps 50000` y activá RUN. Un clic en una dirección cambia el rumbo. A reinicia. [Controles, programa y pruebas](chips/SNAKE/ESTADO.md) · [Parábola anterior en C](chips/GRAFICA/ESTADO.md)
 
-[![Parábola leída de las lámparas de la parcela 25](chips/GRAFICA/visor.svg)](chips/GRAFICA/ESTADO.md)
+[![Snake tras las primeras dos frutas](chips/SNAKE/visor.svg)](chips/SNAKE/ESTADO.md)
 
 **Mové el cursor con la CPU en la parcela 24.** Ejecutá `chips/ROM256/servidor/iniciar.sh`, entrá con Java 1.20.4 a `127.0.0.1:25565` y usá `/tp 12544 79 9.5`. Mirá al sur. El primer píxel está encendido arriba a la izquierda. Activá Izquierda y después RUN. Cada avance tarda unos tres minutos a 100 ticks por segundo. Podés acelerar solo esa parcela con `/rtps 1000` y volver con `/rtps 100`. [Placa completa, controles y pruebas](chips/SISTEMA/ESTADO.md)
 
@@ -34,4 +34,4 @@ python3 referencia/ejecutar.py software/cursor.bin --perfil inicio --ciclos 130 
 python3 referencia/ejecutar.py pruebas/diagnostico.bin --perfil inicio --ciclos 12 --pantalla diagnostico.pbm
 ```
 
-El cursor lee TECLAS[0] y avanza por los primeros 32 píxeles. El diagnóstico contiene ADDI x1,x0,42 y EBREAK. Los comandos de esta sección usan el simulador lógico. El diagnóstico también se ejecutó en la parcela 22. La parcela 24 ejecuta el mismo cursor en redstone con el mando y los 16 paneles conectados. La parcela 25 usa `software/compilar-inicio.sh` con Clang, LLD y LLVM. El script `software/compilar.sh` conserva el perfil juegos con GCC bare metal para RV32I/ILP32.
+El cursor lee TECLAS[0] y avanza por los primeros 32 píxeles. El diagnóstico contiene ADDI x1,x0,42 y EBREAK. Los comandos de esta sección usan el simulador lógico. El diagnóstico también se ejecutó en la parcela 22. La parcela 24 ejecuta el mismo cursor en redstone con el mando y los 16 paneles conectados. La parcela 25 usa `software/compilar-snake.sh` con Clang, LLD y LLVM. El script `software/compilar.sh` conserva el perfil juegos con GCC bare metal para RV32I/ILP32.
