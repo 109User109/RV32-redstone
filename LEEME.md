@@ -1,5 +1,16 @@
 # Computadora RISC-V de 32 bits para Minecraft
 
+El [inicio rápido en inglés](README.md) incluye los requisitos del servidor y las coordenadas de los juegos. Cada parcela usa la misma CPU con una ROM distinta. Los controles y las pruebas de cada programa están en su ficha.
+
+| Parcela | Programa | Ubicación |
+|---|---|---|
+| 25 | [Snake](chips/SNAKE/ESTADO.md) | `/tp 13056 79 9.5` |
+| 26 | [Nexo](chips/NEXO/ESTADO.md) | `/tp 13563 79 9.5` |
+| 28 | [Pulso](chips/PULSO/ESTADO.md) | `/tp 14587 79 9.5` |
+| 29 | [Pong](chips/PONG/ESTADO.md) | `/tp 15098 79 9.5` |
+
+También están disponibles la placa alternativa [Volea](chips/VOLEA) y las [cuatro demos en C](software/demos/README.md) comprobadas en el emulador RV32I.
+
 **Snake está en la ROM de la parcela 25.** [Informe de traspaso y plan de ensamblado](ESTADO-PROYECTO.md)
 
 Entrá con Java 1.20.4 a `127.0.0.1:25565`, usá `/tp 13056 79 9.5` y mirá al sur. Si el servidor está apagado, ejecutá `chips/ROM256/servidor/iniciar.sh`. Si Redpiler está detenido, ejecutá `/rp compile --io-only`. Cuando indique **Running** e **io only**, usá `/rtps 50000` y activá RUN. Un clic en una dirección cambia el rumbo. A reinicia. [Controles, programa y pruebas](chips/SNAKE/ESTADO.md) · [Parábola anterior en C](chips/GRAFICA/ESTADO.md)

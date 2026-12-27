@@ -1,4 +1,12 @@
-# Traspaso del proyecto RV32 de redstone · 19 de diciembre de 2026
+# Traspaso del proyecto RV32 de redstone · 27 de diciembre de 2026
+
+[Programas en C para RV32I](software/demos/README.md) · Cubo, DVD, Dino y Triceratops se probaron con Unicorn. Volea es una variante de la placa de Pong. La parcela 29 publicada contiene Pong.
+
+**[PONG en la parcela 29](chips/PONG/ESTADO.md)** · Usá `/tp 15098 79 9.5` y mirá al sur. A inicia una partida contra la CPU, B habilita los dos mandos y START activa la demo. Los tiros de punta valen doble.
+
+**[Pulso en la parcela 28](chips/PULSO/ESTADO.md)** · Usá `/tp 14587 79 9.5` y mirá al sur. La pantalla dice TETRIS. Las ocho piezas usan bloques de 6 × 6 lámparas encendidas. A inicia una partida y B activa la demostración.
+
+**[Nexo en la parcela 26](chips/NEXO/ESTADO.md)** · Usá `/tp 13563 79 9.5` y mirá al sur. A inicia una partida, B activa la demo, Arriba gira y Abajo suelta la pieza. La ROM ocupa 1 KiB y el tablero usa 68 bytes de RAM.
 
 **Snake en la parcela 25.** La ROM de 940 bytes usa la misma placa que la [gráfica en C](chips/GRAFICA/ESTADO.md). Se comprobaron 33 cuadros de 8.192 lámparas en Redpiler y en modo de entradas y salidas. La ampliación a 16 KiB de ROM y 8 KiB de RAM sigue pendiente.
 
@@ -59,6 +67,10 @@ La rama del proyecto es `main`. Todos los comandos de estos informes parten del 
 | Perfil inicio | CPU, PAD y VIDEO | Cinco entradas de reloj sincronizadas. Cursor, acceso parcial al último byte de vídeo, cruces de panel y aislamiento entre RAM y VRAM. |
 | Gráfica | C compilado a RV32I | Dos ROM probadas en Redpiler. La versión por filas tarda 71 instrucciones al subir y 69 al bajar. La versión anterior de la parcela 25 está en `a89715f`. |
 | Snake | RV32I | 29 instrucciones por paso recto. Parcela 25 en pausa en el primer cuadro. |
+| Nexo | RV32I | Parcela 26. ROM de 1.024 bytes y 68 bytes de RAM para el tablero. |
+| Pulso | RV32I | Parcela 28. ROM de 1.024 bytes y 56 bytes de RAM para el tablero. |
+| Pong | RV32I | Parcela 29. ROM de 991 bytes. Volea se conserva como variante independiente. |
+| Demos en C | Unicorn | Cubo, DVD, Dino y Triceratops se compilan con el perfil de inicio. |
 
 Las parcelas contienen demostraciones que pueden jugarse por separado. Para ensamblar, partir de la pieza sin mandos del módulo y aplicar origen y rotación de cada instancia. En el banco de EX ya están colocados RF e IMM. Sus 96 enlaces bit a bit pueden reutilizarse. Las lámparas y palancas de `ensayo.schem`, `integracion.schem` y `laboratorio.schem` son cargas de prueba.
 
@@ -77,6 +89,6 @@ Las parcelas contienen demostraciones que pueden jugarse por separado. Para ensa
 
 ## Mundo y reproducción
 
-Minecraft Java **1.20.4**, MCHPRS **0.5.2**, servidor local **127.0.0.1:25565**. La gráfica en C ocupa (25,0). El sistema con cursor ocupa (24,0). La CPU con memoria ocupa (23,0). La CPU con DEBUG ocupa (22,0). Los nuevos visores de PAD, VIDEO y TILE ocupan (19,0), (20,0) y (21,0). Los anteriores siguen en (18,0), (17,0) y (16,0). La placa de 16 KiB de ROM y 8 KiB de RAM ocupa (15,0), el panel de ROM ocupa (14,0), el primer montaje de MAP con CTRL ocupa (13,0), LANE con RAM64 ocupa (12,0) y el controlador automático ocupa (11,0). Con EX revisión 3, CLOCK ocupa (8,0), EX manual (9,0) y STATE manual (10,0). Los contadores siguen en (7,0). Los paneles de la revisión 2 se conservan en (4,0), (5,0) y (6,0). El original sigue en (2,0) y los cruces de muestra en (3,0). Para volver a levantar el mundo después de reiniciar la máquina, ejecutar `chips/ROM256/servidor/iniciar.sh` desde la raíz. Revisar `git status` antes de operar sobre el mundo: los archivos de otras parcelas pueden contener cambios del jugador. Para repetir un pegado, elegir espacio libre.
+Minecraft Java **1.20.4**, MCHPRS **0.5.2**, servidor local **127.0.0.1:25565**. PONG ocupa (29,0), Pulso ocupa (28,0), Nexo ocupa (26,0) y Snake ocupa (25,0). El sistema con cursor ocupa (24,0). La CPU con memoria ocupa (23,0). La CPU con DEBUG ocupa (22,0). Los nuevos visores de PAD, VIDEO y TILE ocupan (19,0), (20,0) y (21,0). Los anteriores siguen en (18,0), (17,0) y (16,0). La placa de 16 KiB de ROM y 8 KiB de RAM ocupa (15,0), el panel de ROM ocupa (14,0), el primer montaje de MAP con CTRL ocupa (13,0), LANE con RAM64 ocupa (12,0) y el controlador automático ocupa (11,0). Con EX revisión 3, CLOCK ocupa (8,0), EX manual (9,0) y STATE manual (10,0). Los contadores siguen en (7,0). Los paneles de la revisión 2 se conservan en (4,0), (5,0) y (6,0). El original sigue en (2,0) y los cruces de muestra en (3,0). Para volver a levantar el mundo después de reiniciar la máquina, ejecutar `chips/ROM256/servidor/iniciar.sh` desde la raíz. Revisar `git status` antes de operar sobre el mundo: los archivos de otras parcelas pueden contener cambios del jugador. Para repetir un pegado, elegir espacio libre.
 
 El informe de EX contiene los comandos de generación y de prueba de las dos variantes. La regresión lógica general se ejecuta con `python3 pruebas/logica.py`. Los resultados de los esquemas físicos y los del simulador se registran por separado. [Informe de EX y acceso al panel](chips/EX/ESTADO.md)
